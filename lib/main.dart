@@ -3549,9 +3549,10 @@ class _ClientDetailViewState extends State<ClientDetailView>
                 const SizedBox(height: 10),
                 Expanded(
                   child: GridView.builder(
+                    // colonne secondo la larghezza (2 sul telefono, di più su schermi larghi)
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 200,
                           childAspectRatio: 0.85,
                           mainAxisSpacing: 8,
                           crossAxisSpacing: 8,
@@ -3580,7 +3581,8 @@ class _ClientDetailViewState extends State<ClientDetailView>
                           child: Column(
                             children: [
                               Expanded(
-                                child: ClipRRect(
+                                child: Stack(fit: StackFit.expand, children: [
+                                ClipRRect(
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(12),
                                   ),
@@ -3608,6 +3610,21 @@ class _ClientDetailViewState extends State<ClientDetailView>
                                           ),
                                         ),
                                 ),
+                                // ordine di selezione: gli esercizi entrano nel giorno in questo ordine
+                                if (isPicked)
+                                  Positioned(
+                                    top: 6,
+                                    right: 6,
+                                    child: CircleAvatar(
+                                      radius: 13,
+                                      backgroundColor: Colors.amber,
+                                      child: Text(
+                                        '${picked.indexOf(ex) + 1}',
+                                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
                               ),
                               Padding(
                                 padding: const EdgeInsets.all(6),
