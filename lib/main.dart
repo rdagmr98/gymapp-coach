@@ -252,21 +252,53 @@ class ExerciseConfig {
   );
 }
 
+final Map<String, String?> _autoImgCache = {};
+
+/// Immagine muscoli del giorno dagli esercizi (categoria del catalogo): petto+spalle+tricipiti = push,
+/// dorso+bicipiti = pull, gambe+glutei = gambe, altrimenti il muscolo più presente.
+String? autoMuscleImage(List<ExerciseConfig> ex) {
+  if (ex.isEmpty) return null;
+  final key = ex.map((e) => '${e.name}#${e.gifFilename}').join('|');
+  return _autoImgCache.putIfAbsent(key, () {
+    const known = {'petto', 'dorso', 'spalle', 'braccia', 'bicipiti', 'tricipiti', 'gambe', 'glutei'};
+    final n = <String, int>{};
+    for (final e in ex) {
+      final info = (e.gifFilename != null ? findByGifSlug(e.gifFilename!) : null) ?? findAnyExercise(e.name);
+      if (info == null) continue;
+      var c = info.category;
+      if (c == 'braccia' && info.muscleImages.isNotEmpty) c = info.muscleImages.first.replaceAll('.png', '');
+      if (known.contains(c)) n[c] = (n[c] ?? 0) + 1;
+    }
+    if (n.isEmpty) return null;
+    final k = n.keys.toSet();
+    bool only(Set<String> s) => k.length > 1 && k.difference(s).isEmpty;
+    if (k.contains('petto') && only({'petto', 'spalle', 'tricipiti'})) return 'push.png';
+    if (k.contains('dorso') && only({'dorso', 'bicipiti'})) return 'pull.png';
+    if (only({'bicipiti', 'tricipiti', 'braccia'})) return 'braccia.png';
+    if (only({'gambe', 'glutei'})) return 'gambe.png';
+    return '${n.entries.reduce((a, b) => a.value >= b.value ? a : b).key}.png';
+  });
+}
+
 class WorkoutDay {
   String dayName;
   List<String> bodyParts;
-  String? muscleImage; // nome file es. 'petto.png'
+  /// Immagine scelta; se manca la si ricava dagli esercizi (segue le modifiche alla scheda).
+  String? chosenMuscleImage;
+  String? get muscleImage => chosenMuscleImage ?? autoMuscleImage(exercises);
+  set muscleImage(String? v) => chosenMuscleImage = v;
   List<ExerciseConfig> exercises;
   WorkoutDay({
     required this.dayName,
     List<String>? bodyParts,
-    this.muscleImage,
+    String? muscleImage,
     required this.exercises,
-  }) : bodyParts = bodyParts ?? [];
+  }) : bodyParts = bodyParts ?? [],
+       chosenMuscleImage = muscleImage;
   Map<String, dynamic> toJson() => {
     'dayName': dayName,
     'bodyParts': bodyParts,
-    'muscleImage': muscleImage,
+    'muscleImage': chosenMuscleImage,
     'exercises': exercises.map((e) => e.toJson()).toList(),
   };
   factory WorkoutDay.fromJson(Map<String, dynamic> json) => WorkoutDay(
@@ -1114,6 +1146,66 @@ class ClientDetailView extends StatefulWidget {
 
 class _ClientDetailViewState extends State<ClientDetailView>
     with SingleTickerProviderStateMixin {
+  /// Collega l'esercizio i al successivo (2 = superserie, 3+ = circuito) o, se già collegati, li separa.
+  void _collega(WorkoutDay day, int i) {
+    final ex = day.exercises;
+    final a = ex[i], b = ex[i + 1];
+    int nuovo() => ex.fold(0, (m, e) => e.supersetGroup > m ? e.supersetGroup : m) + 1;
+    setState(() {
+      if (a.supersetGroup > 0 && a.supersetGroup == b.supersetGroup) {
+        final g = a.supersetGroup, g2 = nuovo();
+        for (int k = i + 1; k < ex.length && ex[k].supersetGroup == g; k++) {
+          ex[k].supersetGroup = g2;
+        }
+        for (final x in [g, g2]) {
+          final m = ex.where((e) => e.supersetGroup == x).toList();
+          if (m.length < 2) {
+            for (final e in m) {
+              e.supersetGroup = 0;
+            }
+          }
+        }
+      } else {
+        final g = a.supersetGroup > 0 ? a.supersetGroup : (b.supersetGroup > 0 ? b.supersetGroup : nuovo());
+        final old = b.supersetGroup;
+        if (old > 0 && old != g) {
+          for (final e in ex) {
+            if (e.supersetGroup == old) e.supersetGroup = g;
+          }
+        }
+        a.supersetGroup = g;
+        b.supersetGroup = g;
+      }
+    });
+    widget.onUpdate();
+  }
+
+  /// Tra due esercizi: «Collega in superserie», oppure il gruppo e «scollega».
+  Widget _collegaRow(WorkoutDay day, int i) {
+    final ex = day.exercises;
+    final g = ex[i].supersetGroup;
+    final linked = g > 0 && g == ex[i + 1].supersetGroup;
+    final size = linked ? ex.where((e) => e.supersetGroup == g).length : 0;
+    return Padding(
+      padding: const EdgeInsets.only(left: 20),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => _collega(day, i),
+          style: TextButton.styleFrom(
+            foregroundColor: linked ? Colors.deepPurpleAccent : Colors.white38,
+            visualDensity: VisualDensity.compact,
+          ),
+          icon: Icon(linked ? Icons.link_rounded : Icons.add_link_rounded, size: 18),
+          label: Text(
+            linked ? '${size > 2 ? 'CIRCUITO' : 'SUPERSERIE'} · scollega' : 'Collega in superserie',
+            style: TextStyle(fontSize: 12, fontWeight: linked ? FontWeight.w800 : FontWeight.w500),
+          ),
+        ),
+      ),
+    );
+  }
+
   // [label da mostrare, nome esatto nel catalogo]
   final List<MapEntry<String, String>> exSuggestions = const [
     MapEntry("Panca piana", "Panca Piana"),
@@ -1633,7 +1725,13 @@ class _ClientDetailViewState extends State<ClientDetailView>
                     return ReorderableDelayedDragStartListener(
                       key: ObjectKey(ex),
                       index: exIdx,
-                      child: _reorderCue(index: exIdx, child: exerciseTile),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _reorderCue(index: exIdx, child: exerciseTile),
+                          if (exIdx < day.exercises.length - 1) _collegaRow(day, exIdx),
+                        ],
+                      ),
                     );
                   },
                 ),
