@@ -1471,10 +1471,16 @@ class _ClientDetailViewState extends State<ClientDetailView>
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(
-                    Icons.drag_indicator_rounded,
-                    color: _isReordering ? Colors.amber : Colors.white38,
-                    size: 20,
+                  ReorderableDragStartListener(
+                    index: dayIdx,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Icon(
+                        Icons.drag_indicator_rounded,
+                        color: _isReordering ? Colors.amber : Colors.white54,
+                        size: 22,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1606,10 +1612,16 @@ class _ClientDetailViewState extends State<ClientDetailView>
                                 constraints: const BoxConstraints(),
                               ),
                               const SizedBox(height: 4),
-                              Icon(
-                                Icons.drag_indicator_rounded,
-                                color: _isReordering ? Colors.amber : Colors.white24,
-                                size: 18,
+                              ReorderableDragStartListener(
+                                index: exIdx,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: Icon(
+                                    Icons.drag_indicator_rounded,
+                                    color: _isReordering ? Colors.amber : Colors.white54,
+                                    size: 22,
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 4),
                             ],
