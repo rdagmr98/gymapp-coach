@@ -6,6 +6,7 @@ import 'package:archive/archive.dart' as arc;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app_links/app_links.dart';
@@ -488,8 +489,9 @@ String _limitToOneEmoji(String s) {
 class Client {
   String id, name;
   List<WorkoutDay> routine;
-  List<Map<String, dynamic>>
-  performanceLogs; // Restano in memoria, ma non salvati
+  /// Log dell'atleta (.gymlog): salvati a parte, chiave `logs_<id>`
+  /// (vedi saveClientLogs / loadClientLogs), non dentro 'clients_data'.
+  List<Map<String, dynamic>> performanceLogs;
 
   Client({
     required this.id,
@@ -498,12 +500,11 @@ class Client {
     List<Map<String, dynamic>>? logs,
   }) : performanceLogs = logs ?? [];
 
-  // Escludiamo performanceLogs dal JSON di salvataggio
+  // performanceLogs resta fuori da 'clients_data' (formato invariato)
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'routine': routine.map((e) => e.toJson()).toList(),
-    // 'performanceLogs' NON viene incluso qui!
   };
 
   factory Client.fromJson(Map<String, dynamic> json) => Client(
@@ -512,8 +513,44 @@ class Client {
     routine: (json['routine'] as List)
         .map((e) => WorkoutDay.fromJson(e))
         .toList(),
-    logs: [], // All'avvio dell'app, la lista log sarà sempre vuota
+    logs: [], // i log si caricano a parte con loadClientLogs
   );
+}
+
+// ─── PERSISTENZA LOG PER ATLETA ──────────────────────────────────────────────
+String clientLogsKey(String clientId) => 'logs_$clientId';
+
+List<Map<String, dynamic>> loadClientLogs(
+  SharedPreferences prefs,
+  String clientId,
+) {
+  final raw = prefs.getString(clientLogsKey(clientId));
+  if (raw == null || raw.isEmpty) return [];
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return [
+      for (final e in decoded)
+        if (e is Map) Map<String, dynamic>.from(e),
+    ];
+  } catch (e) {
+    debugPrint('Log atleta $clientId illeggibili: $e');
+    return [];
+  }
+}
+
+Future<void> saveClientLogs(Client c) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(clientLogsKey(c.id), jsonEncode(c.performanceLogs));
+  } catch (e) {
+    debugPrint('Salvataggio log di ${c.name} fallito: $e');
+  }
+}
+
+Future<void> deleteClientLogs(String clientId) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove(clientLogsKey(clientId));
 }
 
 class PTDashboard extends StatefulWidget {
@@ -721,6 +758,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
         final atleta = match.first;
         setState(() => atleta.performanceLogs = logs);
         _saveData();
+        saveClientLogs(atleta);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -772,6 +810,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
               onPressed: () {
                 setState(() => atleta.performanceLogs = logs);
                 _saveData();
+                saveClientLogs(atleta);
                 Navigator.pop(c);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("Dati di ${atleta.name} aggiornati!")),
@@ -902,11 +941,13 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     final String? data = prefs.getString('clients_data');
     if (data != null) {
-      setState(() {
-        clients = (jsonDecode(data) as List)
-            .map((e) => Client.fromJson(e))
-            .toList();
-      });
+      final loaded = (jsonDecode(data) as List)
+          .map((e) => Client.fromJson(e))
+          .toList();
+      for (final c in loaded) {
+        c.performanceLogs = loadClientLogs(prefs, c.id);
+      }
+      setState(() => clients = loaded);
     }
   }
 
@@ -1091,8 +1132,10 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
               foregroundColor: Colors.white,
             ),
             onPressed: () {
+              final removed = clients[index];
               setState(() => clients.removeAt(index));
               _saveData();
+              deleteClientLogs(removed.id);
               Navigator.pop(c);
             },
             child: const Text("ELIMINA"),
@@ -1145,7 +1188,7 @@ class ClientDetailView extends StatefulWidget {
 }
 
 class _ClientDetailViewState extends State<ClientDetailView>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// Collega l'esercizio i al successivo (2 = superserie, 3+ = circuito) o, se già collegati, li separa.
   void _collega(WorkoutDay day, int i) {
     final ex = day.exercises;
@@ -1230,15 +1273,6 @@ class _ClientDetailViewState extends State<ClientDetailView>
     MapEntry("Hip thrust", "Hip Thrust"),
     MapEntry("Stacchi", "Stacchi da Terra"),
   ];
-  final List<Color> lineColors = [
-    Colors.amber,
-    Colors.blue,
-    Colors.green,
-    Colors.red,
-    Colors.purple,
-    Colors.orange,
-  ];
-
   final List<Map<String, dynamic>> setSuggestions = [
     {"label": "4x6", "sets": 4, "reps": 6},
     {"label": "4x8", "sets": 4, "reps": 8},
@@ -1902,149 +1936,10 @@ class _ClientDetailViewState extends State<ClientDetailView>
     ],
   );
 
-  Widget _buildAnalytics() {
-    return ListView(
-      padding: const EdgeInsets.all(15),
-      children: [
-        // TASTO PER IMPORTARE I DATI (Se sparito, è questo il pezzo che manca)
-        ElevatedButton.icon(
-          onPressed: _importLogDialog,
-          icon: const Icon(Icons.download),
-          label: const Text("AGGIORNA STORICO / IMPORTA LOG"),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.amber,
-            foregroundColor: Colors.black,
-          ),
-        ),
-        const SizedBox(height: 20),
-
-        if (widget.client.performanceLogs.isEmpty)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(40),
-              child: Text(
-                "Nessun dato presente. Clicca su Aggiorna per caricare i log dell'atleta.",
-              ),
-            ),
-          )
-        else
-          // Mappa dei grafici per esercizio
-          ..._groupLogsByExercise().entries
-              .map(
-                (entry) => Card(
-                  margin: const EdgeInsets.only(bottom: 20),
-                  color: const Color(0xFF1E1E1E),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entry.key.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.amber,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 160,
-                          width: double.infinity,
-                          child: CustomPaint(
-                            painter: MultiLineChartPainter(
-                              entry.value,
-                              lineColors,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        _buildLegend(entry.value),
-                      ],
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-      ],
-    );
-  }
-
-  Map<String, List<Map<String, dynamic>>> _groupLogsByExercise() {
-    Map<String, List<Map<String, dynamic>>> logsByEx = {};
-
-    for (var log in widget.client.performanceLogs) {
-      String ex = log['exercise'] ?? "Esercizio";
-      if (!logsByEx.containsKey(ex)) logsByEx[ex] = [];
-      logsByEx[ex]!.add(log);
-    }
-
-    // Normalizzazione score = kg × reps per serie
-    logsByEx.forEach((exName, logs) {
-      Map<int, double> minScore = {};
-      Map<int, double> maxScore = {};
-      for (var log in logs) {
-        var series = log['series'] as List;
-        for (int i = 0; i < series.length; i++) {
-          double w = (series[i]['w'] ?? 0.0).toDouble();
-          double r = (series[i]['r'] ?? 0.0).toDouble();
-          double sc =
-              w * (1 + r / 300.0); // peso dominante, reps come tiebreaker
-          minScore[i] = sc < (minScore[i] ?? sc) ? sc : (minScore[i] ?? sc);
-          maxScore[i] = sc > (maxScore[i] ?? sc) ? sc : (maxScore[i] ?? sc);
-        }
-      }
-      for (var log in logs) {
-        var series = log['series'] as List;
-        for (int i = 0; i < series.length; i++) {
-          double w = (series[i]['w'] ?? 0.0).toDouble();
-          double r = (series[i]['r'] ?? 0.0).toDouble();
-          double sc =
-              w * (1 + r / 300.0); // peso dominante, reps come tiebreaker
-          double lo = minScore[i] ?? 0;
-          double hi = maxScore[i] ?? 1;
-          double range = hi - lo;
-          series[i]['s_norm'] = range > 0.5 ? (sc - lo) / range : 0.5;
-          series[i]['s_min'] = lo;
-          series[i]['s_max'] = hi;
-        }
-      }
-    });
-
-    return logsByEx;
-  }
-
-  Widget _buildLegend(List<Map<String, dynamic>> logs) {
-    int maxSets = 0;
-    for (var log in logs) {
-      if ((log['series'] as List).length > maxSets)
-        maxSets = (log['series'] as List).length;
-    }
-    return Wrap(
-      spacing: 8,
-      children: List.generate(
-        maxSets,
-        (i) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              color: lineColors[i % lineColors.length],
-            ),
-            const SizedBox(width: 4),
-            Text("S${i + 1}", style: const TextStyle(fontSize: 9)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _noGifPlaceholder() => Container(
-    width: 70,
-    height: 70,
-    color: Colors.white10,
-    child: const Icon(Icons.fitness_center_rounded, color: Colors.white24, size: 28),
+  Widget _buildAnalytics() => ProgressiTab(
+    logs: widget.client.performanceLogs,
+    routine: widget.client.routine,
+    onImport: _importLogDialog,
   );
 
   void _addExDialog(int dayIdx, {int? editIndex}) {
@@ -3341,6 +3236,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
           ..addAll(newLogs);
       });
       widget.onUpdate();
+      saveClientLogs(widget.client);
 
       if (mounted) {
         final nome = clientName != null ? " di $clientName" : "";
@@ -3430,6 +3326,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                     ..addAll(logs);
                 });
                 widget.onUpdate();
+                saveClientLogs(widget.client);
                 Navigator.pop(c);
                 final nome = clientName != null ? " di $clientName" : "";
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -3808,77 +3705,1000 @@ class _ClientDetailViewState extends State<ClientDetailView>
   }
 }
 
-class MultiLineChartPainter extends CustomPainter {
-  final List<Map<String, dynamic>> logs;
-  final List<Color> colors;
-  MultiLineChartPainter(this.logs, this.colors);
+// ═══ PROGRESSI ATLETA ════════════════════════════════════════════════════════
+// Dati: i log .gymlog (una voce per esercizio per allenamento). Metrica: 1RM
+// stimato di Epley per sessione; per gli esercizi a corpo libero, reps massime.
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (logs.isEmpty) return;
+Widget _noGifPlaceholder({double size = 70}) => Container(
+  width: size,
+  height: size,
+  color: Colors.white10,
+  child: Icon(Icons.fitness_center_rounded, color: Colors.white24, size: size * 0.4),
+);
 
-    int maxSets = 0;
-    for (var log in logs) {
-      if ((log['series'] as List).length > maxSets)
-        maxSets = (log['series'] as List).length;
-    }
+/// Miniatura GIF di un esercizio: stessa logica del costruttore scheda
+/// (gifFilename esplicito, altrimenti catalogo per nome, altrimenti placeholder).
+Widget _exerciseThumb(String name, String? gifFilename, double size) {
+  final slug = gifFilename ?? findAnyExercise(name)?.gifSlug;
+  if (slug == null) return _noGifPlaceholder(size: size);
+  return Image.asset(
+    exerciseAnimationAssetPath(slug),
+    width: size,
+    height: size,
+    fit: BoxFit.cover,
+    gaplessPlayback: true,
+    errorBuilder: (_, _, _) => _noGifPlaceholder(size: size),
+  );
+}
 
-    for (int sIdx = 0; sIdx < maxSets; sIdx++) {
-      final color = colors[sIdx % colors.length];
-      final paint = Paint()
-        ..color = color
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round;
+double? _logNum(dynamic v) {
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v.trim().replaceAll(',', '.'));
+  return null;
+}
 
-      final path = Path();
-      final fillPath = Path();
-      bool first = true;
-      double lastX = 0;
-      final double xScale =
-          size.width / (logs.length > 1 ? logs.length - 1 : 1);
+DateTime? _logDate(dynamic v) {
+  if (v is String) return DateTime.tryParse(v.trim());
+  if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
+  return null;
+}
 
-      for (int i = 0; i < logs.length; i++) {
-        var series = logs[i]['series'] as List;
-        if (sIdx < series.length) {
-          double x = logs.length == 1 ? size.width / 2 : xScale * i;
-          double sNorm = ((series[sIdx]['s_norm'] ?? 0.5) as double).clamp(
-            0.0,
-            1.0,
-          );
-          double y = size.height * (1.0 - sNorm);
-          if (first) {
-            path.moveTo(x, y);
-            fillPath.moveTo(x, size.height);
-            fillPath.lineTo(x, y);
-            first = false;
-          } else {
-            path.lineTo(x, y);
-            fillPath.lineTo(x, y);
-          }
-          lastX = x;
-          canvas.drawCircle(Offset(x, y), 3, Paint()..color = color);
-        }
-      }
-      if (!first) {
-        fillPath.lineTo(lastX, size.height);
-        fillPath.close();
-        canvas.drawPath(
-          fillPath,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [color.withAlpha(40), color.withAlpha(0)],
-            ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
-        );
-      }
-      canvas.drawPath(path, paint);
-    }
+String _normExName(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+class LoggedSet {
+  final double w;
+  final int r;
+  const LoggedSet(this.w, this.r);
+
+  /// Epley: con 0-1 ripetizioni il peso stesso.
+  double get epley => r <= 1 ? w : w * (1 + r / 30);
+}
+
+/// Serie di un log; 'w' e 'r' possono essere int, double, stringhe o null.
+List<LoggedSet> parseLoggedSets(dynamic series) {
+  if (series is! List) return const [];
+  return [
+    for (final s in series)
+      if (s is Map)
+        LoggedSet(
+          scala.max(0.0, _logNum(s['w']) ?? 0),
+          scala.max(0, (_logNum(s['r']) ?? 0).round()),
+        ),
+  ];
+}
+
+/// 1RM stimato di una sessione: massimo sulle serie di (r <= 1 ? w : w·(1 + r/30)).
+double estimated1RM(dynamic series) =>
+    parseLoggedSets(series).fold(0.0, (m, s) => scala.max(m, s.epley));
+
+class ExerciseSession {
+  final DateTime? date;
+  final String dayName;
+  final List<LoggedSet> sets;
+
+  /// 1RM stimato (kg) oppure reps massime se corpo libero.
+  final double value;
+  final LoggedSet best;
+  const ExerciseSession({
+    required this.date,
+    required this.dayName,
+    required this.sets,
+    required this.value,
+    required this.best,
+  });
+}
+
+class ExerciseProgress {
+  final String name;
+  final bool bodyweight;
+
+  /// In ordine cronologico, dalla più vecchia alla più recente.
+  final List<ExerciseSession> sessions;
+  const ExerciseProgress(this.name, this.bodyweight, this.sessions);
+
+  String get unit => bodyweight ? 'reps' : 'kg';
+  ExerciseSession get last => sessions.last;
+  bool get hasTrend => sessions.length >= 2;
+  double get delta => last.value - sessions.first.value;
+  double get deltaPct {
+    final f = sessions.first.value;
+    if (f > 0) return delta / f * 100;
+    return delta > 0 ? 100 : (delta < 0 ? -100 : 0);
   }
 
+  /// 1 = in miglioramento, -1 = in calo, 0 = stabile (|variazione| < 1%) o sessione unica.
+  int get trend => !hasTrend ? 0 : (deltaPct >= 1 ? 1 : (deltaPct <= -1 ? -1 : 0));
+  double get record => sessions.fold(0.0, (m, s) => scala.max(m, s.value));
+}
+
+/// Raggruppa i log per esercizio e li ordina per miglioramento (variazione %
+/// tra prima e ultima sessione, decrescente); gli esercizi con una sola
+/// sessione vanno in fondo. I log senza 'date' restano nell'ordine di arrivo
+/// (ereditano la data del log precedente).
+List<ExerciseProgress> buildExerciseProgress(List<Map<String, dynamic>> logs) {
+  DateTime? prev;
+  final ordered = <({DateTime key, int idx, Map<String, dynamic> log})>[];
+  for (var i = 0; i < logs.length; i++) {
+    final d = _logDate(logs[i]['date']);
+    if (d != null) prev = d;
+    ordered.add((key: d ?? prev ?? DateTime(1970), idx: i, log: logs[i]));
+  }
+  ordered.sort((a, b) {
+    final c = a.key.compareTo(b.key);
+    return c != 0 ? c : a.idx.compareTo(b.idx);
+  });
+
+  final names = <String, String>{};
+  final groups = <String, List<({Map<String, dynamic> log, List<LoggedSet> sets})>>{};
+  for (final o in ordered) {
+    final rawName = (o.log['exercise'] ?? '').toString().trim();
+    final name = rawName.isEmpty ? 'Esercizio senza nome' : rawName;
+    final sets = parseLoggedSets(o.log['series']).where((s) => s.w > 0 || s.r > 0).toList();
+    if (sets.isEmpty) continue;
+    final key = _normExName(name);
+    names[key] = name; // nome dell'ultimo log
+    (groups[key] ??= []).add((log: o.log, sets: sets));
+  }
+
+  final result = <ExerciseProgress>[];
+  groups.forEach((key, entries) {
+    final bodyweight = entries.every((e) => e.sets.every((s) => s.w <= 0));
+    final sessions = [
+      for (final e in entries)
+        () {
+          final best = e.sets.reduce(
+            (a, b) => (bodyweight ? b.r > a.r : b.epley > a.epley) ? b : a,
+          );
+          return ExerciseSession(
+            date: _logDate(e.log['date']),
+            dayName: (e.log['dayName'] ?? '').toString().trim(),
+            sets: e.sets,
+            value: bodyweight ? best.r.toDouble() : best.epley,
+            best: best,
+          );
+        }(),
+    ];
+    result.add(ExerciseProgress(names[key]!, bodyweight, sessions));
+  });
+
+  result.sort((a, b) {
+    if (a.hasTrend != b.hasTrend) return a.hasTrend ? -1 : 1;
+    if (a.hasTrend) {
+      final c = b.deltaPct.compareTo(a.deltaPct);
+      if (c != 0) return c;
+    }
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  });
+  return result;
+}
+
+class ProgressSummary {
+  final DateTime? lastDate;
+  final String lastDayName;
+  final int sessionsLast4Weeks, improving, stable, declining, single;
+  const ProgressSummary({
+    required this.lastDate,
+    required this.lastDayName,
+    required this.sessionsLast4Weeks,
+    required this.improving,
+    required this.stable,
+    required this.declining,
+    required this.single,
+  });
+}
+
+ProgressSummary buildProgressSummary(
+  List<Map<String, dynamic>> logs,
+  List<ExerciseProgress> exercises,
+  DateTime now,
+) {
+  DateTime? lastDate;
+  var lastDayName = logs.isEmpty ? '' : (logs.last['dayName'] ?? '').toString().trim();
+  final recent = <String>{};
+  final from = now.subtract(const Duration(days: 28));
+  for (final log in logs) {
+    final d = _logDate(log['date']);
+    if (d == null) continue;
+    final day = (log['dayName'] ?? '').toString().trim();
+    if (lastDate == null || !d.isBefore(lastDate)) {
+      lastDate = d;
+      lastDayName = day;
+    }
+    if (d.isAfter(from)) {
+      final sid = (log['session_id'] ?? '').toString();
+      recent.add(sid.isNotEmpty ? sid : '${d.year}-${d.month}-${d.day}|$day');
+    }
+  }
+  final multi = exercises.where((e) => e.hasTrend);
+  return ProgressSummary(
+    lastDate: lastDate,
+    lastDayName: lastDayName,
+    sessionsLast4Weeks: recent.length,
+    improving: multi.where((e) => e.trend > 0).length,
+    stable: multi.where((e) => e.trend == 0).length,
+    declining: multi.where((e) => e.trend < 0).length,
+    single: exercises.length - multi.length,
+  );
+}
+
+const _kGiorniIt = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
+const _kMesiIt = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+
+/// "lun 8 dic" (con l'anno se diverso da quello corrente).
+String formatDataIt(DateTime d, {DateTime? now}) {
+  final y = (now ?? DateTime.now()).year == d.year ? '' : ' ${d.year}';
+  return '${_kGiorniIt[d.weekday - 1]} ${d.day} ${_kMesiIt[d.month - 1]}$y';
+}
+
+String _dataBreveIt(DateTime d) => '${d.day} ${_kMesiIt[d.month - 1]}';
+
+String _relativoIt(DateTime d, DateTime now) {
+  final days = DateTime(now.year, now.month, now.day)
+      .difference(DateTime(d.year, d.month, d.day))
+      .inDays;
+  if (days < 0) return '';
+  if (days == 0) return 'oggi';
+  if (days == 1) return 'ieri';
+  return '$days giorni fa';
+}
+
+/// Numero all'italiana: 82.5 → "82,5", 80.0 → "80".
+String fmtNumIt(num v, {int decimals = 1}) {
+  var s = v.toStringAsFixed(decimals);
+  if (s.contains('.')) s = s.replaceFirst(RegExp(r'\.?0+$'), '');
+  if (s == '-0') s = '0';
+  return s.replaceAll('.', ',');
+}
+
+const _kCard = Color(0xFF1E1E1E);
+const _kUp = Colors.greenAccent;
+const _kDown = Colors.redAccent;
+const _kFlat = Colors.white54;
+
+Color _trendColor(int t) => t > 0 ? _kUp : (t < 0 ? _kDown : _kFlat);
+IconData _trendIcon(int t) =>
+    t > 0 ? Icons.trending_up_rounded : (t < 0 ? Icons.trending_down_rounded : Icons.trending_flat_rounded);
+
+/// Chip singolo (kg e reps vanno SEMPRE in chip separati).
+class _ValueChip extends StatelessWidget {
+  final String text;
+  final bool accent;
+  const _ValueChip(this.text, {this.accent = false});
+
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    decoration: BoxDecoration(
+      color: accent ? Colors.amber.withAlpha(38) : Colors.white.withAlpha(16),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: accent ? Colors.amber.withAlpha(150) : Colors.white12),
+    ),
+    child: Text(
+      text,
+      maxLines: 1,
+      style: TextStyle(
+        color: accent ? Colors.amber : Colors.white,
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+List<Widget> _setChips(LoggedSet s, bool bodyweight, {bool accent = false}) => [
+  if (!bodyweight) _ValueChip('${fmtNumIt(s.w, decimals: 2)} kg', accent: accent),
+  _ValueChip('${s.r} reps', accent: accent),
+];
+
+/// Variazione rispetto alla prima sessione, colorata.
+Widget _deltaBadge(ExerciseProgress p, {double fontSize = 13}) {
+  if (!p.hasTrend) {
+    return Text(
+      'Una sola sessione',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: Colors.white38, fontSize: fontSize),
+    );
+  }
+  final color = _trendColor(p.trend);
+  final sign = p.delta > 0 ? '+' : '';
+  final pct = p.deltaPct.round();
+  final dec = p.bodyweight ? 0 : 1;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(_trendIcon(p.trend), color: color, size: fontSize + 5),
+      const SizedBox(width: 4),
+      Flexible(
+        child: Text(
+          '$sign${fmtNumIt(p.delta, decimals: dec)} ${p.unit} · ${pct > 0 ? '+' : ''}$pct%',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: color, fontSize: fontSize, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Asse Y con passo "tondo" (1, 2, 2.5, 5, 10 × 10^n), minimo 1.
+({double min, double max, double step}) _niceRange(List<double> values) {
+  var lo = values.reduce(scala.min), hi = values.reduce(scala.max);
+  if (hi - lo < 1e-9) {
+    lo -= 1;
+    hi += 1;
+  }
+  final raw = (hi - lo) / 4;
+  final mag = scala.pow(10, (scala.log(raw) / scala.ln10).floor()).toDouble();
+  final f = raw / mag;
+  final nice = f <= 1 ? 1 : (f <= 2 ? 2 : (f <= 2.5 ? 2.5 : (f <= 5 ? 5 : 10)));
+  final step = scala.max(1.0, nice * mag);
+  var min = (lo / step).floor() * step;
+  var max = (hi / step).ceil() * step;
+  if (min == lo && min - step >= 0) min -= step;
+  if (max == hi) max += step;
+  return (min: scala.max(0.0, min), max: max, step: step);
+}
+
+class _Sparkline extends StatelessWidget {
+  final List<double> values;
+  final Color color;
+  const _Sparkline(this.values, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    if (values.length < 2) {
+      return const Center(child: Icon(Icons.more_horiz_rounded, color: Colors.white24, size: 20));
+    }
+    final lo = values.reduce(scala.min), hi = values.reduce(scala.max);
+    final pad = hi - lo < 1e-9 ? 1.0 : (hi - lo) * 0.15;
+    return LineChart(
+      LineChartData(
+        minX: 0,
+        maxX: values.length - 1.0,
+        minY: lo - pad,
+        maxY: hi + pad,
+        lineTouchData: const LineTouchData(enabled: false),
+        titlesData: const FlTitlesData(show: false),
+        gridData: const FlGridData(show: false),
+        borderData: FlBorderData(show: false),
+        lineBarsData: [
+          LineChartBarData(
+            spots: [for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i])],
+            color: color,
+            barWidth: 2,
+            isStrokeCapRound: true,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(show: hi - lo > 1e-9, color: color.withAlpha(30)),
+          ),
+        ],
+      ),
+      duration: Duration.zero,
+    );
+  }
+}
+
+/// Grafico grande: asse X con le date, asse Y con i valori, tooltip al tocco.
+class _ProgressChart extends StatelessWidget {
+  final ExerciseProgress p;
+  const _ProgressChart(this.p);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = p.sessions;
+    final values = [for (final x in s) x.value];
+    final r = _niceRange(values);
+    final dec = p.bodyweight ? 0 : 1;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final maxLabels = scala.max(2, ((c.maxWidth - 44) / 58).floor());
+        final xStep = scala.max(1, (s.length / maxLabels).ceil()).toDouble();
+        return LineChart(
+          LineChartData(
+            minX: 0,
+            maxX: s.length - 1.0,
+            minY: r.min,
+            maxY: r.max,
+            gridData: FlGridData(
+              drawVerticalLine: false,
+              horizontalInterval: r.step,
+              getDrawingHorizontalLine: (_) => const FlLine(color: Colors.white10, strokeWidth: 1),
+            ),
+            borderData: FlBorderData(
+              show: true,
+              border: const Border(
+                left: BorderSide(color: Colors.white24),
+                bottom: BorderSide(color: Colors.white24),
+              ),
+            ),
+            titlesData: FlTitlesData(
+              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 44,
+                  interval: r.step,
+                  minIncluded: false,
+                  maxIncluded: false,
+                  getTitlesWidget: (v, meta) => SideTitleWidget(
+                    meta: meta,
+                    child: Text(
+                      fmtNumIt(v),
+                      style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    ),
+                  ),
+                ),
+              ),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 28,
+                  interval: xStep,
+                  maxIncluded: false,
+                  getTitlesWidget: (v, meta) {
+                    final i = v.round();
+                    if ((v - i).abs() > 0.01 || i < 0 || i >= s.length) {
+                      return const SizedBox.shrink();
+                    }
+                    final d = s[i].date;
+                    return SideTitleWidget(
+                      meta: meta,
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
+                      child: Text(
+                        d != null ? _dataBreveIt(d) : '#${i + 1}',
+                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            lineTouchData: LineTouchData(
+              touchTooltipData: LineTouchTooltipData(
+                getTooltipColor: (_) => const Color(0xFF2C2C2E),
+                tooltipBorderRadius: BorderRadius.circular(10),
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                maxContentWidth: 160,
+                getTooltipItems: (spots) => [
+                  for (final sp in spots)
+                    () {
+                      final ses = s[sp.x.round().clamp(0, s.length - 1)];
+                      final d = ses.date;
+                      return LineTooltipItem(
+                        '${d != null ? formatDataIt(d) : 'Sessione ${sp.x.round() + 1}'}\n',
+                        const TextStyle(color: Colors.white70, fontSize: 12),
+                        children: [
+                          TextSpan(
+                            text: p.bodyweight
+                                ? '${ses.value.round()} reps'
+                                : '1RM ${fmtNumIt(ses.value, decimals: dec)} kg',
+                            style: const TextStyle(
+                              color: Colors.amber,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      );
+                    }(),
+                ],
+              ),
+            ),
+            lineBarsData: [
+              LineChartBarData(
+                spots: [for (var i = 0; i < s.length; i++) FlSpot(i.toDouble(), values[i])],
+                color: Colors.amber,
+                barWidth: 3,
+                isStrokeCapRound: true,
+                dotData: FlDotData(show: s.length <= 40),
+                belowBarData: BarAreaData(show: true, color: Colors.amber.withAlpha(28)),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Scheda PROGRESSI della pagina atleta.
+class ProgressiTab extends StatelessWidget {
+  final List<Map<String, dynamic>> logs;
+  final List<WorkoutDay> routine;
+  final VoidCallback onImport;
+  final DateTime? now;
+  const ProgressiTab({
+    super.key,
+    required this.logs,
+    required this.routine,
+    required this.onImport,
+    this.now,
+  });
+
+  static const double _maxContent = 1100;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = this.now ?? DateTime.now();
+    final exercises = buildExerciseProgress(logs);
+    final summary = buildProgressSummary(logs, exercises, now);
+    final gifs = <String, String>{
+      for (final d in routine)
+        for (final e in d.exercises)
+          if (e.gifFilename != null) _normExName(e.name): e.gifFilename!,
+    };
+
+    return LayoutBuilder(
+      builder: (context, c) {
+        final hPad = scala.max(12.0, (c.maxWidth - _maxContent) / 2);
+        final inner = c.maxWidth - 2 * hPad;
+        final twoCols = inner >= 640;
+        const gap = 12.0;
+        final itemW = twoCols ? ((inner - gap) / 2).floorToDouble() : inner;
+
+        return ListView(
+          padding: EdgeInsets.fromLTRB(hPad, 15, hPad, 32),
+          children: [
+            ElevatedButton.icon(
+              onPressed: onImport,
+              icon: const Icon(Icons.download),
+              label: const Text("AGGIORNA STORICO / IMPORTA LOG"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (logs.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(40),
+                child: Text(
+                  "Nessun dato presente. Clicca su Aggiorna per caricare i log dell'atleta.",
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else ...[
+              _SummaryCard(summary: summary, now: now, wide: inner >= 600),
+              const SizedBox(height: 22),
+              const Text(
+                'ESERCIZI',
+                style: TextStyle(
+                  color: Colors.amber,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Dal miglioramento più grande · 1RM stimato rispetto alla prima sessione',
+                style: TextStyle(color: Colors.white38, fontSize: 12),
+              ),
+              const SizedBox(height: 10),
+              if (exercises.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Nei log non ci sono serie con peso o ripetizioni.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final e in exercises)
+                      SizedBox(
+                        width: itemW,
+                        child: _ExerciseProgressCard(
+                          progress: e,
+                          gifFilename: gifs[_normExName(e.name)],
+                          now: now,
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final ProgressSummary summary;
+  final DateTime now;
+  final bool wide;
+  const _SummaryCard({required this.summary, required this.now, required this.wide});
+
+  Widget _label(String t) => Text(
+    t,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(color: Colors.white54, fontSize: 12),
+  );
+
+  Widget _big(String t, {Color color = Colors.white}) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text(
+      t,
+      maxLines: 1,
+      style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.bold),
+    ),
+  );
+
+  Widget _trendItem(int t, int n, String label) => Expanded(
+    child: Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(_trendIcon(t), color: _trendColor(t), size: 20),
+            const SizedBox(width: 4),
+            Text(
+              '$n',
+              style: TextStyle(color: _trendColor(t), fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: const TextStyle(color: Colors.white54, fontSize: 12),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final d = s.lastDate;
+    final rel = d != null ? _relativoIt(d, now) : '';
+    final last = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('Ultimo allenamento'),
+        const SizedBox(height: 4),
+        _big(d != null ? formatDataIt(d, now: now) : 'Data non disponibile'),
+        Text(
+          [if (s.lastDayName.isNotEmpty) s.lastDayName, if (rel.isNotEmpty) rel].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Colors.amber, fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+    final month = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('Ultime 4 settimane'),
+        const SizedBox(height: 4),
+        _big('${s.sessionsLast4Weeks}'),
+        Text(
+          s.sessionsLast4Weeks == 1 ? 'allenamento' : 'allenamenti',
+          style: const TextStyle(color: Colors.white54, fontSize: 13),
+        ),
+      ],
+    );
+    final trends = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _trendItem(1, s.improving, 'in miglioramento'),
+        _trendItem(0, s.stable, 'stabili'),
+        _trendItem(-1, s.declining, 'in calo'),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: _kCard, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.insights_rounded, color: Colors.amber, size: 18),
+              SizedBox(width: 6),
+              Text(
+                'RIEPILOGO',
+                style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: last),
+                Expanded(flex: 2, child: month),
+                Expanded(flex: 4, child: trends),
+              ],
+            )
+          else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: last),
+                const SizedBox(width: 12),
+                Expanded(flex: 2, child: month),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(height: 1, color: Colors.white10),
+            ),
+            trends,
+          ],
+          if (s.single > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              s.single == 1
+                  ? '1 esercizio con una sola sessione (senza confronto)'
+                  : '${s.single} esercizi con una sola sessione (senza confronto)',
+              style: const TextStyle(color: Colors.white38, fontSize: 11),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ExerciseProgressCard extends StatelessWidget {
+  final ExerciseProgress progress;
+  final String? gifFilename;
+  final DateTime now;
+  const _ExerciseProgressCard({required this.progress, required this.gifFilename, required this.now});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = progress;
+    final last = p.last;
+    final n = p.sessions.length;
+    final sub = [
+      if (last.date != null) formatDataIt(last.date!, now: now),
+      if (last.dayName.isNotEmpty) last.dayName,
+      '$n ${n == 1 ? 'sessione' : 'sessioni'}',
+    ].join(' · ');
+
+    return Material(
+      color: _kCard,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ExerciseProgressPage(progress: p, gifFilename: gifFilename, now: now),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _exerciseThumb(p.name, gifFilename, 60),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 6, runSpacing: 4, children: _setChips(last.best, p.bodyweight)),
+                    const SizedBox(height: 6),
+                    _deltaBadge(p),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 56,
+                height: 36,
+                child: _Sparkline([for (final s in p.sessions) s.value], _trendColor(p.trend)),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white24, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dettaglio esercizio: grafico grande + storico sessione per sessione.
+class ExerciseProgressPage extends StatelessWidget {
+  final ExerciseProgress progress;
+  final String? gifFilename;
+  final DateTime? now;
+  const ExerciseProgressPage({super.key, required this.progress, this.gifFilename, this.now});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = progress;
+    final now = this.now ?? DateTime.now();
+    final dec = p.bodyweight ? 0 : 1;
+    String val(double v) => '${fmtNumIt(v, decimals: dec)} ${p.unit}';
+
+    return Scaffold(
+      appBar: AppBar(title: Text(p.name, overflow: TextOverflow.ellipsis)),
+      body: LayoutBuilder(
+        builder: (context, c) {
+          final hPad = scala.max(12.0, (c.maxWidth - 900) / 2);
+          final wide = c.maxWidth >= 600;
+          return ListView(
+            padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 32),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: _kCard, borderRadius: BorderRadius.circular(16)),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: _exerciseThumb(p.name, gifFilename, wide ? 96 : 76),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.bodyweight ? 'Ripetizioni massime · corpo libero' : '1RM stimato (Epley)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white54, fontSize: 12),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              val(p.last.value),
+                              style: const TextStyle(
+                                color: Colors.amber,
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          _deltaBadge(p, fontSize: 14),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Record: ${val(p.record)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white38, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                height: wide ? 320 : 240,
+                padding: const EdgeInsets.fromLTRB(6, 18, 18, 8),
+                decoration: BoxDecoration(color: _kCard, borderRadius: BorderRadius.circular(16)),
+                child: p.hasTrend
+                    ? _ProgressChart(p)
+                    : const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            'Serve almeno una seconda sessione per vedere l\'andamento.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.white54),
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 22),
+              Text(
+                'STORICO · ${p.sessions.length} ${p.sessions.length == 1 ? 'SESSIONE' : 'SESSIONI'}',
+                style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+              ),
+              const SizedBox(height: 10),
+              for (final s in p.sessions.reversed) _sessionCard(s, p, now, val),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _sessionCard(ExerciseSession s, ExerciseProgress p, DateTime now, String Function(double) val) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: _kCard, borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.event_rounded, color: Colors.amber, size: 16),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    text: s.date != null ? formatDataIt(s.date!, now: now) : 'Data non disponibile',
+                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    children: [
+                      if (s.dayName.isNotEmpty)
+                        TextSpan(
+                          text: '   ${s.dayName}',
+                          style: const TextStyle(color: Colors.white54, fontSize: 13, fontWeight: FontWeight.normal),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                p.bodyweight ? val(s.value) : '1RM ${val(s.value)}',
+                style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 18,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < s.sets.length; i++)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 30,
+                      child: Text(
+                        'S${i + 1}',
+                        style: const TextStyle(color: Colors.white54, fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    for (final (j, chip) in _setChips(
+                      s.sets[i],
+                      p.bodyweight,
+                      accent: identical(s.sets[i], s.best),
+                    ).indexed) ...[
+                      if (j > 0) const SizedBox(width: 6),
+                      chip,
+                    ],
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ── GIF Picker Bottom Sheet ────────────────────────────────────────────────────
