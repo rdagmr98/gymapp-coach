@@ -38,6 +38,11 @@ class GymCoachApp extends StatelessWidget {
           surface: Color(0xFF1E1E1E),
         ),
       ),
+      // Android 15+ con targetSdk 35+ impone l'edge-to-edge: con i 3 tasti la barra copriva i pulsanti in fondo
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFF0A0A0A),
+        child: SafeArea(top: false, left: false, right: false, child: child!),
+      ),
       // Usiamo lo stesso AuthGuard dell'app client
       home: const AuthGuardPT(),
     );
