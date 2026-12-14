@@ -215,6 +215,9 @@ class ExerciseConfig {
   int cardioSeconds;
   bool get isCardio => cardioSeconds > 0;
 
+  /// gym_app propone le serie di avvicinamento ai carichi prima di questo esercizio.
+  bool warmup;
+
   ExerciseConfig({
     required this.name,
     required this.targetSets,
@@ -227,6 +230,7 @@ class ExerciseConfig {
     this.gifFilename,
     this.useQuarterStep = false,
     this.cardioSeconds = 0,
+    this.warmup = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -241,6 +245,7 @@ class ExerciseConfig {
     if (gifFilename != null) 'gifFilename': gifFilename,
     if (useQuarterStep) 'useQuarterStep': useQuarterStep,
     if (cardioSeconds > 0) 'cardioSeconds': cardioSeconds,
+    if (warmup) 'warmup': true,
   };
 
   factory ExerciseConfig.fromJson(Map<String, dynamic> json) => ExerciseConfig(
@@ -255,6 +260,7 @@ class ExerciseConfig {
     gifFilename: json['gifFilename'] as String?,
     useQuarterStep: json['useQuarterStep'] == true,
     cardioSeconds: (json['cardioSeconds'] as num?)?.toInt() ?? 0,
+    warmup: json['warmup'] == true,
   );
 }
 
@@ -1959,6 +1965,8 @@ class _ClientDetailViewState extends State<ClientDetailView>
     int supersetGroup = ex?.supersetGroup ?? 0;
     String? gifFilename = ex?.gifFilename;
     bool cardio = ex?.isCardio ?? false;
+    // nuovo esercizio in un giorno vuoto: avvicinamento acceso, come il primo esercizio in gym_app
+    bool warmup = ex?.warmup ?? widget.client.routine[dayIdx].exercises.isEmpty;
     final cardioCtrl = TextEditingController(
       text: '${(ex?.cardioSeconds ?? 0) > 0 ? ex!.cardioSeconds : 300}',
     );
@@ -2337,6 +2345,14 @@ class _ClientDetailViewState extends State<ClientDetailView>
                       controller: cardioCtrl,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(labelText: "Durata (s)"),
+                    )
+                  else
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text("Avvicinamento ai carichi"),
+                      subtitle: const Text("Serie leggere fino al top set, proposte prima dell'esercizio"),
+                      value: warmup,
+                      onChanged: (v) => setS(() => warmup = v),
                     ),
                   if (!cardio) ...[
                   Row(
@@ -2590,6 +2606,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                   cardioSeconds: cardio
                       ? (int.tryParse(cardioCtrl.text) ?? 300).clamp(1, 86400)
                       : 0,
+                  warmup: !cardio && warmup,
                 );
                 setState(() {
                   if (editIndex == null)
@@ -4197,7 +4214,7 @@ class _ProgressChart extends StatelessWidget {
                 color: Colors.amber,
                 barWidth: 3,
                 isStrokeCapRound: true,
-                dotData: FlDotData(show: s.length <= 40),
+                dotData: const FlDotData(show: false),
                 belowBarData: BarAreaData(show: true, color: Colors.amber.withAlpha(28)),
               ),
             ],
