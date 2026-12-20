@@ -13,6 +13,7 @@ import 'package:app_links/app_links.dart';
 import 'package:file_picker/file_picker.dart';
 import 'exercise_catalog.dart';
 import 'gif_exercise_catalog.dart';
+import 'progress_analysis.dart';
 import 'workout_templates.dart';
 
 // MethodChannel per condivisione nativa e lettura file
@@ -3011,7 +3012,8 @@ class _ClientDetailViewState extends State<ClientDetailView>
   }
 
   void _changeMuscleImageDialog(int dayIdx) {
-    final current = widget.client.routine[dayIdx].muscleImage;
+    // null = automatica dagli esercizi (autoMuscleImage)
+    final current = widget.client.routine[dayIdx].chosenMuscleImage;
     String? selected =
         current; // fuori dal builder — non si resetta ad ogni rebuild
     showDialog(
@@ -3031,7 +3033,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
               width: double.maxFinite,
               child: GridView.builder(
                 shrinkWrap: true,
-                itemCount: kMuscleImages.length + 1, // +1 per "Nessuna"
+                itemCount: kMuscleImages.length + 1, // +1 per "Automatica"
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   crossAxisSpacing: 8,
@@ -3040,7 +3042,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                 ),
                 itemBuilder: (_, i) {
                   if (i == 0) {
-                    // Opzione "Nessuna"
+                    // Opzione "Automatica": segue gli esercizi
                     final bool sel = selected == null;
                     return GestureDetector(
                       onTap: () => setS(() => selected = null),
@@ -3061,7 +3063,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.hide_image_outlined,
+                              Icons.auto_awesome_rounded,
                               color: sel
                                   ? const Color(0xFF00F2FF)
                                   : Colors.white38,
@@ -3069,7 +3071,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Nessuna',
+                              'Automatica',
                               style: TextStyle(
                                 color: sel
                                     ? const Color(0xFF00F2FF)
@@ -4283,6 +4285,8 @@ class ProgressiTab extends StatelessWidget {
               )
             else ...[
               _SummaryCard(summary: summary, now: now, wide: inner >= 600),
+              const SizedBox(height: 12),
+              _AssessmentCard(exercises: exercises, summary: summary, gifs: gifs, now: now),
               const SizedBox(height: 22),
               const Text(
                 'ESERCIZI',
@@ -4474,6 +4478,193 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
+const _kSigLabel = {
+  ExSignal.record: 'Record',
+  ExSignal.drop: 'Calo improvviso',
+  ExSignal.decline: 'In calo',
+  ExSignal.stall: 'Fermo',
+  ExSignal.irregular: 'Irregolare',
+  ExSignal.outlier: 'Valore anomalo',
+};
+const _kSigHint = {
+  ExSignal.drop: "ultima sessione oltre il 10% sotto la precedente",
+  ExSignal.decline: "il meglio delle ultime 3 sessioni è sotto il record precedente",
+  ExSignal.stall: "4 sessioni senza superare il record",
+  ExSignal.irregular: "sbalzi forti su e giù nelle ultime sessioni",
+  ExSignal.outlier: "una sessione fuori scala: controllare il peso inserito",
+};
+
+Color _sigColor(ExSignal s) => s == ExSignal.record
+    ? _kUp
+    : (s == ExSignal.irregular || s == ExSignal.outlier ? Colors.orangeAccent : _kDown);
+
+Widget _sigChip(ExSignal s) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+  decoration: BoxDecoration(
+    color: _sigColor(s).withAlpha(30),
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: _sigColor(s).withAlpha(120)),
+  ),
+  child: Text(
+    _kSigLabel[s]!,
+    style: TextStyle(color: _sigColor(s), fontSize: 11, fontWeight: FontWeight.w700),
+  ),
+);
+
+/// Valutazione generale dell'atleta + esercizi da guardare (calo, fermi, irregolari, valori anomali).
+class _AssessmentCard extends StatelessWidget {
+  final List<ExerciseProgress> exercises;
+  final ProgressSummary summary;
+  final Map<String, String> gifs;
+  final DateTime now;
+  const _AssessmentCard({required this.exercises, required this.summary, required this.gifs, required this.now});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final withTrend = s.improving + s.stable + s.declining;
+    final score = athleteScore(
+      improving: s.improving,
+      declining: s.declining,
+      withTrend: withTrend,
+      sessions28: s.sessionsLast4Weeks,
+    );
+    final (level, color) = score >= 75
+        ? ('Ottimo', _kUp)
+        : score >= 55
+        ? ('Buono', Colors.lightGreenAccent)
+        : score >= 35
+        ? ('Da seguire', Colors.orangeAccent)
+        : ('In difficoltà', _kDown);
+    final idle = s.lastDate == null
+        ? 0
+        : DateTime(now.year, now.month, now.day)
+              .difference(DateTime(s.lastDate!.year, s.lastDate!.month, s.lastDate!.day))
+              .inDays;
+    final flagged = <(ExerciseProgress, List<ExSignal>)>[];
+    final records = <String>[];
+    for (final e in exercises) {
+      final sig = exerciseSignals([for (final x in e.sessions) x.value]);
+      if (sig.contains(ExSignal.record)) records.add(e.name);
+      final bad = sig.where((x) => x != ExSignal.record).toList();
+      if (bad.isNotEmpty) flagged.add((e, bad));
+    }
+    flagged.sort((a, b) => a.$2.first.index.compareTo(b.$2.first.index));
+    const muted = TextStyle(color: Colors.white54, fontSize: 12);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: _kCard, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.fact_check_rounded, color: Colors.amber, size: 18),
+              SizedBox(width: 6),
+              Text(
+                'VALUTAZIONE',
+                style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Text('$score', style: TextStyle(color: color, fontSize: 34, fontWeight: FontWeight.w900)),
+              const Text('/100', style: TextStyle(color: Colors.white38, fontSize: 14)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(level, style: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w800)),
+                    Text(
+                      '${s.improving} di $withTrend esercizi in crescita · '
+                      '${fmtNumIt(s.sessionsLast4Weeks / 4)} allenamenti a settimana',
+                      style: muted,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: score / 100,
+              minHeight: 6,
+              color: color,
+              backgroundColor: Colors.white10,
+            ),
+          ),
+          if (idle >= 10) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Nessun allenamento da $idle giorni',
+              style: const TextStyle(color: _kDown, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ],
+          if (records.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Record nell\'ultima sessione: ${records.join(', ')}',
+              style: const TextStyle(color: _kUp, fontSize: 12),
+            ),
+          ],
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: Colors.white10),
+          ),
+          Text(
+            flagged.isEmpty ? 'Nessun esercizio da segnalare' : 'DA GUARDARE (${flagged.length})',
+            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+          ),
+          for (final (e, sig) in flagged)
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ExerciseProgressPage(progress: e, gifFilename: gifs[_normExName(e.name)], now: now),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: _exerciseThumb(e.name, gifs[_normExName(e.name)], 40),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          ),
+                          Text(_kSigHint[sig.first]!, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _sigChip(sig.first),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ExerciseProgressCard extends StatelessWidget {
   final ExerciseProgress progress;
   final String? gifFilename;
@@ -4485,6 +4676,7 @@ class _ExerciseProgressCard extends StatelessWidget {
     final p = progress;
     final last = p.last;
     final n = p.sessions.length;
+    final sig = exerciseSignals([for (final s in p.sessions) s.value]);
     final sub = [
       if (last.date != null) formatDataIt(last.date!, now: now),
       if (last.dayName.isNotEmpty) last.dayName,
@@ -4532,6 +4724,10 @@ class _ExerciseProgressCard extends StatelessWidget {
                     Wrap(spacing: 6, runSpacing: 4, children: _setChips(last.best, p.bodyweight)),
                     const SizedBox(height: 6),
                     _deltaBadge(p),
+                    if (sig.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: [for (final x in sig) _sigChip(x)]),
+                    ],
                   ],
                 ),
               ),
