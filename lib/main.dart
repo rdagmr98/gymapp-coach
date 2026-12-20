@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app_links/app_links.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'exercise_catalog.dart';
 import 'gif_exercise_catalog.dart';
 import 'progress_analysis.dart';
@@ -289,6 +290,13 @@ Map<String, int> setsPerGroup(List<WorkoutDay> days) {
   }
   return n;
 }
+
+/// In quanti giorni della scheda compare il gruppo.
+int groupFrequency(List<WorkoutDay> days, String group) => days.where((d) => setsPerGroup([d]).containsKey(group)).length;
+
+/// Colore per fascia di serie a settimana: sotto 10 poche, 10-20 fascia tipica per la crescita, oltre 20 tante.
+// ponytail: soglie fisse da letteratura ipertrofia, assume un giro di scheda a settimana
+Color volumeColor(int sets) => sets < 10 ? Colors.white60 : (sets <= 20 ? Colors.greenAccent : Colors.orangeAccent);
 
 /// Immagine muscoli del giorno dagli esercizi (categoria del catalogo): petto+spalle+tricipiti = push,
 /// dorso+bicipiti = pull, gambe+glutei = gambe, altrimenti il muscolo più presente.
@@ -696,21 +704,47 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 "Con il token impostato, le schede che condividi portano il collegamento: "
                 "il cliente che accetta in GymApp ti invia i progressi dopo ogni allenamento "
                 "e li vedi qui senza che ti mandi file.\n\n"
-                "Token: GitHub > Settings > Developer settings > Fine-grained tokens, "
-                "solo il repo indicato sotto, permesso Contents: Read and write. "
+                "1. Tocca «Crea token su GitHub»: nome, permesso e scadenza sono già compilati.\n"
+                "2. In «Repository access» scegli «Only select repositories» → ${repo.text.split('/').last}.\n"
+                "3. «Generate token», copialo, torna qui e tocca «Incolla».\n\n"
                 "Il token viaggia dentro la scheda: non pubblicarla mai sulla pagina del Logbook.",
-                style: TextStyle(fontSize: 13, color: Colors.white70),
+                style: const TextStyle(fontSize: 13, color: Colors.white70),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: const Text("Crea token su GitHub"),
+                // repo non precompilabile via URL (docs GitHub): si sceglie a mano, passo 2
+                onPressed: () => launchUrl(
+                  Uri.parse('https://github.com/settings/personal-access-tokens/new'
+                      '?name=GymCoach%20tempo%20reale&description=Schede%20e%20progressi%20con%20GymApp'
+                      '&expires_in=none&contents=write'),
+                  mode: LaunchMode.externalApplication,
+                ),
               ),
               const SizedBox(height: 16),
               const Text("Repo GitHub privato", style: TextStyle(fontSize: 12, color: Colors.white54)),
               TextField(controller: repo),
               const SizedBox(height: 12),
               const Text("Token", style: TextStyle(fontSize: 12, color: Colors.white54)),
-              TextField(controller: token, obscureText: true),
+              TextField(
+                controller: token,
+                obscureText: true,
+                decoration: InputDecoration(
+                  suffixIcon: IconButton(
+                    tooltip: 'Incolla',
+                    icon: const Icon(Icons.content_paste_rounded),
+                    onPressed: () async {
+                      final t = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
+                      if (t != null && t.isNotEmpty) token.text = t;
+                    },
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -1745,6 +1779,9 @@ class _ClientDetailViewState extends State<ClientDetailView>
           children: [
             const Text('SERIE PER GRUPPO (TUTTA LA SCHEDA)',
                 style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+            const SizedBox(height: 2),
+            const Text('×N = giorni in cui compare · verde 10-20 serie, fascia tipica a settimana',
+                style: TextStyle(color: Colors.white38, fontSize: 11)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
@@ -1763,7 +1800,8 @@ class _ClientDetailViewState extends State<ClientDetailView>
                       const SizedBox(width: 6),
                       Text('${e.key[0].toUpperCase()}${e.key.substring(1)} ',
                           style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                      Text('${e.value}', style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text('${e.value}', style: TextStyle(color: volumeColor(e.value), fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text(' ×${groupFrequency(widget.client.routine, e.key)}', style: const TextStyle(color: Colors.white38, fontSize: 11)),
                     ]),
                   ),
               ],
@@ -2267,672 +2305,34 @@ class _ClientDetailViewState extends State<ClientDetailView>
   );
 
   void _addExDialog(int dayIdx, {int? editIndex}) {
-    ExerciseConfig? ex = editIndex != null
-        ? widget.client.routine[dayIdx].exercises[editIndex]
-        : null;
-    String name = ex?.name ?? "";
-    int sets = ex?.targetSets ?? 3;
-    int rec = ex?.recoveryTime ?? 90;
-    int pause = ex?.interExercisePause ?? 120;
-    String notePT = ex?.notePT ?? "";
-    int supersetGroup = ex?.supersetGroup ?? 0;
-    String? gifFilename = ex?.gifFilename;
-    bool cardio = ex?.isCardio ?? false;
-    // nuovo esercizio in un giorno vuoto: avvicinamento acceso, come il primo esercizio in gym_app
-    bool warmup = ex?.warmup ?? widget.client.routine[dayIdx].exercises.isEmpty;
-    final cardioCtrl = TextEditingController(
-      text: '${(ex?.cardioSeconds ?? 0) > 0 ? ex!.cardioSeconds : 300}',
-    );
-
-    final setsCtrl = TextEditingController(text: sets.toString());
-    final recCtrl = TextEditingController(text: rec.toString());
-    final pauseCtrl = TextEditingController(text: pause.toString());
-    // Holder per il controller dell'Autocomplete (assegnato in fieldViewBuilder)
-    final List<TextEditingController?> nameCtrlHolder = [null];
-
-    List<TextEditingController> ctrls = List.generate(
-      10,
-      (i) => TextEditingController(
-        text: (ex != null && i < ex.repsList.length)
-            ? ex.repsList[i].toString()
-            : "10",
-      ),
-    );
-    List<FocusNode> nodes = List.generate(10, (i) => FocusNode());
-
-    showDialog(
+    final ex = widget.client.routine[dayIdx].exercises;
+    showModalBottomSheet(
       context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Center(
-            child: Text(editIndex == null ? "Nuovo Esercizio" : "Modifica"),
-          ),
-          content: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // SUGGERIMENTI ESERCIZI — decommentare il blocco per riattivarli
-                  // const Divider(),
-                  // Wrap(
-                  //   spacing: 6,
-                  //   runSpacing: 6,
-                  //   children: exSuggestions.map((entry) {
-                  //     return ActionChip(
-                  //       label: Text(
-                  //         entry.key,
-                  //         overflow: TextOverflow.ellipsis,
-                  //         maxLines: 1,
-                  //         style: const TextStyle(fontSize: 10),
-                  //       ),
-                  //       onPressed: () {
-                  //         nameCtrlHolder[0]?.text = entry.key;
-                  //         setS(() => name = entry.key);
-                  //       },
-                  //     );
-                  //   }).toList(),
-                  // ),
-                  Autocomplete<ExerciseInfo>(
-                    initialValue: TextEditingValue(text: name),
-                    optionsBuilder: (textEditingValue) {
-                      if (textEditingValue.text.isEmpty)
-                        return const Iterable<ExerciseInfo>.empty();
-                      return searchExercises(textEditingValue.text, limit: 8);
-                    },
-                    displayStringForOption: (e) => e.name,
-                    onSelected: (e) {
-                      setS(() {
-                        name = e.name;
-                        // Imposta gifFilename solo se viene dal catalogo GIF
-                        gifFilename = e.gifFilename;
-                      });
-                    },
-                    fieldViewBuilder: (ctx, ctrl, focusNode, onSubmitted) {
-                      nameCtrlHolder[0] = ctrl;
-                      return TextField(
-                        controller: ctrl,
-                        focusNode: focusNode,
-                        decoration: const InputDecoration(labelText: "Nome"),
-                        onChanged: (v) => name = v,
-                      );
-                    },
-                    optionsViewBuilder: (ctx, onSelected, options) => Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        elevation: 4,
-                        color: const Color(0xFF1C1C1E),
-                        borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          width: 340,
-                          child: ListView(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            children: options
-                                .map(
-                                  (e) => InkWell(
-                                    onTap: () => onSelected(e),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                            child: Image.asset(
-                                              exerciseAnimationAssetPath(
-                                                e.gifSlug,
-                                              ),
-                                              width: 56,
-                                              height: 56,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
-                                                  Container(
-                                                    width: 56,
-                                                    height: 56,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white
-                                                          .withAlpha(10),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            8,
-                                                          ),
-                                                    ),
-                                                    child: const Icon(
-                                                      Icons
-                                                          .fitness_center_rounded,
-                                                      color: Colors.white24,
-                                                      size: 22,
-                                                    ),
-                                                  ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  e.name,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  maxLines: 1,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  e.primaryMuscle,
-                                                  style: const TextStyle(
-                                                    color: Colors.white38,
-                                                    fontSize: 11,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Bottone GIF picker — seleziona manualmente la GIF per esercizi custom
-                  StatefulBuilder(
-                    builder: (ctx2, setGif) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (gifFilename != null ||
-                                findAnyExercise(name) != null)
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Image.asset(
-                                  exerciseAnimationAssetPath(
-                                    gifFilename ??
-                                        findAnyExercise(name)!.gifSlug,
-                                  ),
-                                  width: 48,
-                                  height: 48,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.fitness_center,
-                                    color: Colors.white38,
-                                    size: 32,
-                                  ),
-                                ),
-                              ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                icon: const Icon(
-                                  Icons.image_search_rounded,
-                                  size: 18,
-                                ),
-                                label: Text(
-                                  gifFilename != null
-                                      ? gifFilename!.replaceAll('-', ' ')
-                                      : 'Scegli GIF',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.white70,
-                                  side: const BorderSide(color: Colors.white24),
-                                ),
-                                onPressed: () async {
-                                  final picked =
-                                      await showModalBottomSheet<String>(
-                                        context: ctx,
-                                        backgroundColor: const Color(
-                                          0xFF0E0E10,
-                                        ),
-                                        isScrollControlled: true,
-                                        shape: const RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.vertical(
-                                            top: Radius.circular(24),
-                                          ),
-                                        ),
-                                        builder: (_) => _GifPickerSheet(
-                                          initialQuery: name,
-                                          currentSlug: gifFilename,
-                                        ),
-                                      );
-                                  if (picked != null) {
-                                    setS(() {
-                                      gifFilename = picked;
-                                    });
-                                    setGif(() {});
-                                  }
-                                },
-                              ),
-                            ),
-                            if (gifFilename != null)
-                              IconButton(
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                color: Colors.white38,
-                                tooltip: 'Rimuovi GIF personalizzata',
-                                onPressed: () {
-                                  setS(() => gifFilename = null);
-                                  setGif(() {});
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Bottone sfoglia archivio per gruppo muscolare
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.center,
-                    children: [
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        _apriArchivioEserciziPT(context, setS, (ex) {
-                          nameCtrlHolder[0]?.text = ex.name;
-                          setS(() {
-                            name = ex.name;
-                            gifFilename = ex.gifFilename;
-                          });
-                        }),
-                    icon: const Icon(Icons.library_books_rounded, size: 16),
-                    label: const Text(
-                      'Sfoglia archivio per muscolo',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.amber,
-                      side: const BorderSide(color: Color(0x42FFC107)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                    ),
-                  ),
-                  // Selezione multipla: aggiunge tutti con set/reps/recupero del modulo
-                  if (editIndex == null)
-                    OutlinedButton.icon(
-                      onPressed: () => _apriArchivioEserciziPT(
-                        context,
-                        setS,
-                        (_) {},
-                        onSelectMany: (list) {
-                          final n = sets.clamp(1, 10);
-                          setState(() => widget.client.routine[dayIdx].exercises.addAll([
-                            for (final e in list)
-                              ExerciseConfig(
-                                name: e.name,
-                                targetSets: n,
-                                recoveryTime: rec,
-                                interExercisePause: pause,
-                                notePT: notePT,
-                                noteCliente: '',
-                                supersetGroup: supersetGroup,
-                                repsList: ctrls.take(n).map((c) => int.tryParse(c.text) ?? 10).toList(),
-                                gifFilename: e.gifFilename,
-                              ),
-                          ]));
-                          widget.onUpdate();
-                          Navigator.pop(c);
-                        },
-                      ),
-                      icon: const Icon(Icons.playlist_add_rounded, size: 16),
-                      label: const Text('Più esercizi', style: TextStyle(fontSize: 13)),
-                    style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.amber,
-                        side: const BorderSide(color: Color(0x42FFC107)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                      ),
-                    ),
-                    ],
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text("A tempo (cardio)"),
-                    value: cardio,
-                    onChanged: (v) => setS(() => cardio = v),
-                  ),
-                  if (cardio)
-                    TextField(
-                      controller: cardioCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: "Durata (s)"),
-                    )
-                  else
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text("Avvicinamento ai carichi"),
-                      subtitle: const Text("Serie leggere fino al top set, proposte prima dell'esercizio"),
-                      value: warmup,
-                      onChanged: (v) => setS(() => warmup = v),
-                    ),
-                  if (!cardio) ...[
-                  Wrap(
-                    spacing: 5,
-                    alignment: WrapAlignment.center,
-                    children: setSuggestions
-                        .map(
-                          (s) => ActionChip(
-                            backgroundColor: Colors.blueGrey.shade900,
-                            label: Text(
-                              s['label'],
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.amber,
-                              ),
-                            ),
-                            onPressed: () => setS(() {
-                              sets = s['sets'];
-                              setsCtrl.text = sets.toString();
-                              if (s.containsKey('repsList')) {
-                                List<int> reps = s['repsList'];
-                                for (int i = 0; i < ctrls.length; i++) {
-                                  if (i < reps.length) {
-                                    ctrls[i].text = reps[i].toString();
-                                  }
-                                }
-                              } else {
-                                for (var ct in ctrls) {
-                                  ct.text = s['reps'].toString();
-                                }
-                              }
-                            }),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: setsCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: "Set"),
-                          onChanged: (v) =>
-                              setS(() => sets = int.tryParse(v) ?? 1),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: recCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: "Recupero (s)",
-                          ),
-                          onChanged: (v) =>
-                              setS(() => rec = int.tryParse(v) ?? 90),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 5,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final v in const [60, 90, 120, 180])
-                        ActionChip(
-                          backgroundColor: rec == v ? Colors.amber.withAlpha(60) : Colors.blueGrey.shade900,
-                          label: Text(
-                            '$v s',
-                            style: const TextStyle(fontSize: 10, color: Colors.amber),
-                          ),
-                          onPressed: () => setS(() {
-                            rec = v;
-                            recCtrl.text = '$v';
-                          }),
-                        ),
-                    ],
-                  ),
-                  ],
-                  TextField(
-                    controller: pauseCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: "Pausa (s)"),
-                    onChanged: (v) =>
-                        setS(() => pause = int.tryParse(v) ?? 120),
-                  ),
-                  // Sotto il TextField di "Pausa Cambio (s)"
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: TextEditingController(text: notePT),
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: "Note per l'atleta (PT)",
-                      hintText: "es: Focus sulla fase eccentrica",
-                      border: OutlineInputBorder(),
-                    ),
-                    onChanged: (v) => notePT = v,
-                  ),
-                  const SizedBox(height: 14),
-                  // --- SUPERSERIE / CIRCUITO ---
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.deepPurple.withAlpha(40),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: Colors.deepPurple.withAlpha(80),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(
-                          child: const Text(
-                            "Superserie / Circuito",
-                            style: TextStyle(
-                              color: Colors.purpleAccent,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Center(
-                          child: const Text(
-                            "Assegna lo stesso numero a esercizi consecutivi per farli senza riposo (superset). 0 = normale.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.white38,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: List.generate(
-                            6,
-                            (i) => GestureDetector(
-                              onTap: () => setS(() => supersetGroup = i),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 150),
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: supersetGroup == i
-                                      ? Colors.purpleAccent
-                                      : Colors.white12,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: supersetGroup == i
-                                        ? Colors.purpleAccent
-                                        : Colors.white24,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '$i',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: supersetGroup == i
-                                        ? Colors.black
-                                        : Colors.white54,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!cardio) ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        "Target Reps:",
-                        style: TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                      const SizedBox(width: 10),
-                      // imposta tutte le serie insieme
-                      SizedBox(
-                        width: 70,
-                        child: TextField(
-                          keyboardType: TextInputType.number,
-                          textAlign: TextAlign.center,
-                          decoration: const InputDecoration(
-                            hintText: 'tutte',
-                            isDense: true,
-                          ),
-                          onChanged: (v) {
-                            if (int.tryParse(v) == null) return;
-                            setS(() {
-                              for (final ct in ctrls) {
-                                ct.text = v;
-                              }
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  Center(
-                    child: Wrap(
-                      spacing: 5,
-                      alignment: WrapAlignment.center,
-                      children: List.generate(
-                        sets,
-                        (i) => SizedBox(
-                          width: 45,
-                          child: TextField(
-                            controller: ctrls[i],
-                            focusNode: nodes[i],
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            onTap: () => ctrls[i].clear(),
-                            onChanged: (v) {
-                              if (v.isNotEmpty) {
-                                int val = int.tryParse(v) ?? 0;
-                                if ((val > 3 || v.length >= 2) &&
-                                    i < sets - 1) {
-                                  ctrls[i + 1]
-                                      .clear(); // FIX: cancella il quadratino successivo
-                                  nodes[i + 1]
-                                      .requestFocus(); // FIX: salta al quadratino successivo
-                                }
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                if (name.trim().isEmpty) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Il nome dell'esercizio non può essere vuoto",
-                      ),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                  return;
-                }
-                if (!cardio && (sets < 1 || sets > 10)) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(
-                      content: Text("Le serie devono essere tra 1 e 10"),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                  return;
-                }
-                var newEx = ExerciseConfig(
-                  name: name.trim(),
-                  targetSets: cardio ? 1 : sets,
-                  recoveryTime: rec,
-                  interExercisePause: pause,
-                  notePT: notePT,
-                  noteCliente: ex?.noteCliente ?? "",
-                  supersetGroup: supersetGroup,
-                  repsList: cardio
-                      ? [1]
-                      : ctrls
-                          .take(sets)
-                          .map((e) => int.tryParse(e.text) ?? 10)
-                          .toList(),
-                  gifFilename: gifFilename,
-                  useQuarterStep: ex?.useQuarterStep ?? false,
-                  cardioSeconds: cardio
-                      ? (int.tryParse(cardioCtrl.text) ?? 300).clamp(1, 86400)
-                      : 0,
-                  warmup: !cardio && warmup,
-                );
-                setState(() {
-                  if (editIndex == null)
-                    widget.client.routine[dayIdx].exercises.add(newEx);
-                  else
-                    widget.client.routine[dayIdx].exercises[editIndex] = newEx;
-                });
-                widget.onUpdate();
-                Navigator.pop(c);
-              },
-              child: const Text("SALVA"),
-            ),
-          ],
-        ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: const Color(0xFF1C1C1E),
+      constraints: const BoxConstraints(maxWidth: 760),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => _ExerciseEditor(
+        client: widget.client,
+        dayIdx: dayIdx,
+        editIndex: editIndex,
+        schemes: setSuggestions,
+        openArchive: _apriArchivioEserciziPT,
+        onSave: (e) {
+          setState(() {
+            if (editIndex == null) {
+              ex.add(e);
+            } else {
+              ex[editIndex] = e;
+            }
+          });
+          widget.onUpdate();
+        },
+        onSaveMany: (l) {
+          setState(() => ex.addAll(l));
+          widget.onUpdate();
+        },
       ),
     );
   }
@@ -5389,4 +4789,702 @@ class _GifPickerSheetState extends State<_GifPickerSheet> {
       ),
     );
   }
+}
+
+/// Editor di un esercizio della scheda del cliente: pannello a tutta altezza con storico del
+/// cliente su quell'esercizio (carichi suggeriti per serie), selettori rapidi e effetto sul volume.
+class _ExerciseEditor extends StatefulWidget {
+  const _ExerciseEditor({
+    required this.client,
+    required this.dayIdx,
+    this.editIndex,
+    required this.schemes,
+    required this.openArchive,
+    required this.onSave,
+    required this.onSaveMany,
+  });
+  final Client client;
+  final int dayIdx;
+  final int? editIndex;
+  final List<Map<String, dynamic>> schemes;
+  final void Function(BuildContext, StateSetter, Function(ExerciseInfo), {void Function(List<ExerciseInfo>)? onSelectMany})
+      openArchive;
+
+  /// Aggiunge (editIndex null) o sostituisce l'esercizio nel giorno.
+  final void Function(ExerciseConfig) onSave;
+  final void Function(List<ExerciseConfig>) onSaveMany;
+
+  @override
+  State<_ExerciseEditor> createState() => _ExerciseEditorState();
+}
+
+const kNoteTags = ['RIR 2', 'RIR 1', 'Ultima serie a cedimento', 'Eccentrica 3 s', 'Fermo 1 s', 'Esplosivo in salita'];
+
+String fmtSec(int s) => s < 60 ? '$s s' : '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+
+/// Carico per [r] ripetizioni dato il 1RM stimato (Epley inverso), arrotondato a 2,5 kg.
+// ponytail: Epley attendibile fino a ~12 reps, oltre il carico è solo indicativo
+double kgForReps(double oneRm, int r) => ((r <= 1 ? oneRm : oneRm / (1 + r / 30)) / 2.5).round() * 2.5;
+
+class _ExerciseEditorState extends State<_ExerciseEditor> {
+  late final ExerciseConfig? _old =
+      widget.editIndex == null ? null : widget.client.routine[widget.dayIdx].exercises[widget.editIndex!];
+  late final _name = TextEditingController(text: _old?.name ?? '');
+  final _nameFocus = FocusNode();
+  late final _note = TextEditingController(text: _old?.notePT ?? '');
+  late final _reps = List.generate(
+    10,
+    (i) => TextEditingController(
+      text: '${_old?.isCardio == false ? (i < _old!.repsList.length ? _old.repsList[i] : _old.repsList.last) : 10}',
+    ),
+  );
+  final _repsFocus = List.generate(10, (_) => FocusNode());
+  late final _progress = buildExerciseProgress(widget.client.performanceLogs);
+  late String? _gif = _old?.gifFilename;
+  late bool _cardio = _old?.isCardio ?? false;
+  late int _cardioSec = _old?.isCardio == true ? _old!.cardioSeconds : 600;
+  late int _sets = _old?.isCardio == false ? _old!.targetSets.clamp(1, 10) : 3;
+  late int _rec = _old?.recoveryTime ?? 90;
+  late int _pause = _old?.interExercisePause ?? 120;
+  late int _superset = _old?.supersetGroup ?? 0;
+  // nuovo esercizio in un giorno vuoto: avvicinamento acceso, come il primo esercizio in gym_app
+  late bool _warmup = _old?.warmup ?? widget.client.routine[widget.dayIdx].exercises.isEmpty;
+  String? _nameError;
+  int _added = 0;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _note, ..._reps]) {
+      c.dispose();
+    }
+    for (final f in [_nameFocus, ..._repsFocus]) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  ExerciseInfo? get _info =>
+      (_gif != null ? findByGifSlug(_gif!) : null) ?? (_name.text.trim().isEmpty ? null : findAnyExercise(_name.text.trim()));
+
+  ExerciseProgress? get _hist {
+    final k = _normExName(_name.text);
+    if (k.isEmpty) return null;
+    for (final p in _progress) {
+      if (_normExName(p.name) == k) return p;
+    }
+    return null;
+  }
+
+  /// Forza attuale: miglior 1RM stimato delle ultime 3 sessioni (una giornata storta non lo abbassa).
+  double? get _oneRm {
+    final h = _hist;
+    if (h == null || h.bodyweight) return null;
+    final v = h.sessions.reversed.take(3).fold<double>(0, (m, s) => scala.max(m, s.value));
+    return v > 0 ? v : null;
+  }
+
+  List<int> get _repsList => [for (var i = 0; i < _sets; i++) int.tryParse(_reps[i].text) ?? 10];
+
+  ExerciseConfig _draft() => ExerciseConfig(
+    name: _name.text.trim(),
+    targetSets: _cardio ? 1 : _sets,
+    repsList: _cardio ? [1] : _repsList,
+    recoveryTime: _rec,
+    interExercisePause: _pause,
+    notePT: _note.text.trim(),
+    noteCliente: _old?.noteCliente ?? '',
+    supersetGroup: _superset,
+    gifFilename: _gif,
+    useQuarterStep: _old?.useQuarterStep ?? false,
+    cardioSeconds: _cardio ? _cardioSec : 0,
+    warmup: !_cardio && _warmup,
+  );
+
+  void _save({bool next = false}) {
+    if (_name.text.trim().isEmpty) {
+      setState(() => _nameError = 'Scrivi o scegli un esercizio');
+      _nameFocus.requestFocus();
+      return;
+    }
+    widget.onSave(_draft());
+    if (!next) {
+      Navigator.pop(context);
+      return;
+    }
+    // stessi parametri per il prossimo: cambia solo l'esercizio
+    setState(() {
+      _added++;
+      _name.clear();
+      _note.clear();
+      _gif = null;
+      _superset = 0;
+      _warmup = false;
+      _nameError = null;
+    });
+    _nameFocus.requestFocus();
+  }
+
+  void _setSets(int n) => setState(() {
+    n = n.clamp(1, 10);
+    for (var i = _sets; i < n; i++) {
+      _reps[i].text = _reps[i - 1].text; // la serie aggiunta copia la precedente
+    }
+    _sets = n;
+  });
+
+  void _applyReps(List<int> reps) => setState(() {
+    _cardio = false;
+    _sets = reps.length.clamp(1, 10);
+    for (var i = 0; i < _sets; i++) {
+      _reps[i].text = '${reps[i]}';
+    }
+  });
+
+  /// Aggiunge o toglie un'indicazione dalla nota; [prefix] sostituisce la voce che inizia così.
+  void _toggleTag(String t, {String? prefix}) {
+    final parts = _note.text.split(' · ').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    if (prefix != null) {
+      parts.removeWhere((p) => p.startsWith(prefix));
+      parts.add(t);
+    } else {
+      parts.contains(t) ? parts.remove(t) : parts.add(t);
+    }
+    setState(() => _note.text = parts.join(' · '));
+  }
+
+  bool _hasTag(String t) => _note.text.split(' · ').map((s) => s.trim()).contains(t);
+
+  String? _volumeLine() {
+    final cat = _cardio ? null : _info?.category;
+    if (cat == null || cat == 'cardio' || cat == 'altro' || _name.text.trim().isEmpty) return null;
+    final days = widget.client.routine;
+    final d = days[widget.dayIdx];
+    final ex = [...d.exercises];
+    if (widget.editIndex == null) {
+      ex.add(_draft());
+    } else {
+      ex[widget.editIndex!] = _draft();
+    }
+    final before = setsPerGroup(days)[cat] ?? 0;
+    final after = setsPerGroup([
+      for (var i = 0; i < days.length; i++) i == widget.dayIdx ? WorkoutDay(dayName: d.dayName, exercises: ex) : days[i],
+    ])[cat] ?? 0;
+    final name = '${cat[0].toUpperCase()}${cat.substring(1)}';
+    return before == after ? '$name nella scheda: $after serie' : '$name nella scheda: $before → $after serie';
+  }
+
+  static const _label = TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5);
+
+  static final _stepStyle = IconButton.styleFrom(
+    backgroundColor: Colors.amber.withAlpha(40),
+    foregroundColor: Colors.amber,
+    disabledBackgroundColor: Colors.white.withAlpha(10),
+  );
+
+  Widget _section(String t) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 6), child: Text(t, style: _label));
+
+  Widget _stepRow(String label, String value, VoidCallback? minus, VoidCallback? plus) => Row(
+    children: [
+      Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
+      IconButton.filled(onPressed: minus, style: _stepStyle, icon: const Icon(Icons.remove_rounded), visualDensity: VisualDensity.compact),
+      SizedBox(
+        width: 58,
+        child: Text(value, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+      ),
+      IconButton.filled(onPressed: plus, style: _stepStyle, icon: const Icon(Icons.add_rounded), visualDensity: VisualDensity.compact),
+    ],
+  );
+
+  Widget _chip(String label, bool on, VoidCallback onTap) => ChoiceChip(
+    label: Text(label, style: TextStyle(fontSize: 12, color: on ? Colors.black : Colors.amber)),
+    selected: on,
+    showCheckmark: false,
+    selectedColor: Colors.amber,
+    backgroundColor: Colors.white.withAlpha(10),
+    side: BorderSide(color: on ? Colors.amber : Colors.white12),
+    visualDensity: VisualDensity.compact,
+    onSelected: (_) => onTap(),
+  );
+
+  Widget _nameField() => LayoutBuilder(
+    builder: (context, box) => RawAutocomplete<ExerciseInfo>(
+      textEditingController: _name,
+      focusNode: _nameFocus,
+      optionsBuilder: (v) => v.text.trim().isEmpty ? const <ExerciseInfo>[] : searchExercises(v.text, limit: 8),
+      displayStringForOption: (e) => e.name,
+      onSelected: (e) => setState(() {
+        _gif = e.gifFilename;
+        _nameError = null;
+      }),
+      fieldViewBuilder: (context, ctrl, focus, _) => TextField(
+        controller: ctrl,
+        focusNode: focus,
+        autofocus: _old == null,
+        textCapitalization: TextCapitalization.sentences,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        decoration: InputDecoration(
+          hintText: 'Cerca o scrivi l\'esercizio',
+          errorText: _nameError,
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: ctrl.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Svuota',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => setState(() {
+                    ctrl.clear();
+                    _gif = null;
+                  }),
+                ),
+          filled: true,
+          fillColor: Colors.white.withAlpha(12),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+        ),
+        onChanged: (_) => setState(() => _nameError = null),
+      ),
+      optionsViewBuilder: (context, onSel, opts) => Align(
+        alignment: Alignment.topLeft,
+        child: Material(
+          elevation: 6,
+          color: const Color(0xFF2A2A2E),
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 300, maxWidth: box.maxWidth),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              children: [
+                for (final e in opts)
+                  ListTile(
+                    dense: true,
+                    leading: ClipRRect(borderRadius: BorderRadius.circular(8), child: _exerciseThumb(e.name, e.gifFilename, 44)),
+                    title: Text(e.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(e.primaryMuscle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    onTap: () => onSel(e),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _exerciseRow(ExerciseInfo? info) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () async {
+          final picked = await showModalBottomSheet<String>(
+            context: context,
+            backgroundColor: const Color(0xFF0E0E10),
+            isScrollControlled: true,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+            builder: (_) => _GifPickerSheet(initialQuery: _name.text, currentSlug: _gif),
+          );
+          if (picked != null) setState(() => _gif = picked);
+        },
+        child: Stack(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _exerciseThumb(_name.text, _gif, 76),
+            ),
+            const Positioned(
+              right: 4,
+              bottom: 4,
+              child: CircleAvatar(radius: 11, backgroundColor: Colors.black54, child: Icon(Icons.image_search_rounded, size: 13)),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (info != null) ...[
+              Text(
+                info.primaryMuscle.toLowerCase().startsWith(info.category)
+                    ? info.primaryMuscle
+                    : '${info.category[0].toUpperCase()}${info.category.substring(1)} · ${info.primaryMuscle}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+              if (info.secondaryMuscles.isNotEmpty)
+                Text(info.secondaryMuscles, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+            ] else
+              const Text('Esercizio fuori catalogo: tocca l\'immagine per sceglierne l\'animazione',
+                  style: TextStyle(color: Colors.white38, fontSize: 11)),
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: Colors.amber, visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 6)),
+                  icon: const Icon(Icons.library_books_rounded, size: 16),
+                  label: const Text('Archivio'),
+                  onPressed: () => widget.openArchive(context, setState, (e) {
+                    _name.text = e.name;
+                    _gif = e.gifFilename;
+                    _nameError = null;
+                  }),
+                ),
+                if (widget.editIndex == null)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: Colors.amber, visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 6)),
+                    icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                    label: const Text('Più esercizi'),
+                    onPressed: () => widget.openArchive(context, setState, (_) {}, onSelectMany: (list) {
+                      final base = _draft();
+                      widget.onSaveMany([
+                        for (final e in list)
+                          ExerciseConfig.fromJson({...base.toJson(), 'name': e.name, 'gifFilename': e.gifFilename, 'warmup': false}),
+                      ]);
+                      Navigator.pop(context);
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _historyCard(ExerciseProgress h) {
+    final oneRm = _oneRm;
+    final trend = !h.hasTrend
+        ? null
+        : h.trend == 0
+            ? ('stabile', Colors.white54)
+            : ('${h.trend > 0 ? '+' : '−'}${fmtNumIt(h.deltaPct.abs(), decimals: 0)}%', h.trend > 0 ? _kUp : Colors.redAccent);
+    String fmtSet(LoggedSet s) => h.bodyweight || s.w <= 0 ? '${s.r}' : '${fmtNumIt(s.w)}×${s.r}';
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      decoration: BoxDecoration(
+        color: Colors.amber.withAlpha(14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.amber.withAlpha(50)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.history_rounded, size: 15, color: Colors.amber),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('STORICO DI ${widget.client.name.toUpperCase()}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: _label.copyWith(color: Colors.amber)),
+              ),
+              if (trend != null) ...[
+                if (h.trend != 0) Icon(h.trend > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 16, color: trend.$2),
+                const SizedBox(width: 4),
+                Text(trend.$1, style: TextStyle(color: trend.$2, fontSize: 12, fontWeight: FontWeight.bold)),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final s in h.sessions.reversed.take(3))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 44,
+                    child: Text(s.date == null ? '—' : '${s.date!.day}/${s.date!.month}',
+                        style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                  ),
+                  Expanded(
+                    child: Text(s.sets.map(fmtSet).join('   ') + (h.bodyweight ? ' reps' : ''),
+                        style: const TextStyle(fontSize: 13, fontFeatures: [FontFeature.tabularFigures()])),
+                  ),
+                ],
+              ),
+            ),
+          if (oneRm != null)
+            Text('1RM stimato ${fmtNumIt(oneRm)} kg · carico suggerito sotto ogni serie',
+                style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: Colors.amber, visualDensity: VisualDensity.compact),
+              icon: const Icon(Icons.replay_rounded, size: 16),
+              label: const Text('Riprendi l\'ultima'),
+              onPressed: () => _applyReps([for (final s in h.last.sets) s.r]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _repsGrid() {
+    final oneRm = _oneRm;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var i = 0; i < _sets; i++)
+          SizedBox(
+            width: 54,
+            child: Column(
+              children: [
+                Text('S${i + 1}', style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                TextField(
+                  controller: _reps[i],
+                  focusNode: _repsFocus[i],
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: Colors.white.withAlpha(12),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  ),
+                  onTap: () => _reps[i].selection = TextSelection(baseOffset: 0, extentOffset: _reps[i].text.length),
+                  onChanged: (v) {
+                    setState(() {});
+                    // 4-9 o due cifre: salta alla serie dopo, già selezionata
+                    if ((v.length >= 2 || (int.tryParse(v) ?? 0) > 3) && i < _sets - 1) {
+                      _repsFocus[i + 1].requestFocus();
+                      _reps[i + 1].selection = TextSelection(baseOffset: 0, extentOffset: _reps[i + 1].text.length);
+                    }
+                  },
+                ),
+                if (oneRm != null && int.tryParse(_reps[i].text) != null)
+                  Text('${fmtNumIt(kgForReps(oneRm, int.parse(_reps[i].text)))} kg',
+                      style: const TextStyle(color: Colors.amber, fontSize: 10)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = _info;
+    final h = _hist;
+    final oneRm = _oneRm;
+    final reps = _repsList;
+    final volume = _volumeLine();
+    final minutes = ((_cardio ? _cardioSec : _sets * (40 + _rec)) + _pause) / 60;
+    final summary = _cardio
+        ? '${fmtSec(_cardioSec)} a tempo · ~${minutes.round()} min'
+        : '$_sets serie · ${reps.fold(0, (a, b) => a + b)} reps · ~${minutes.round()} min';
+    String schemeLabel(Map<String, dynamic> s) => (s['label'] as String).replaceAll('x', '×');
+    List<int> schemeReps(Map<String, dynamic> s) =>
+        s['repsList'] as List<int>? ?? List.filled(s['sets'] as int, s['reps'] as int);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: FractionallySizedBox(
+        heightFactor: 0.94,
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.only(top: 10),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.editIndex == null
+                          ? 'Nuovo esercizio${_added > 0 ? ' · $_added aggiunt${_added == 1 ? 'o' : 'i'}' : ''}'
+                          : 'Modifica esercizio',
+                      style: const TextStyle(color: Colors.amber, fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  IconButton(tooltip: 'Chiudi', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                children: [
+                  _nameField(),
+                  const SizedBox(height: 12),
+                  _exerciseRow(info),
+                  if (h != null) _historyCard(h),
+                  const SizedBox(height: 16),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      selectedBackgroundColor: Colors.amber,
+                      selectedForegroundColor: Colors.black,
+                      foregroundColor: Colors.white70,
+                      side: const BorderSide(color: Colors.white24),
+                    ),
+                    segments: const [
+                      ButtonSegment(value: false, icon: Icon(Icons.repeat_rounded, size: 18), label: Text('Serie × reps')),
+                      ButtonSegment(value: true, icon: Icon(Icons.timer_outlined, size: 18), label: Text('A tempo')),
+                    ],
+                    selected: {_cardio},
+                    onSelectionChanged: (s) => setState(() => _cardio = s.first),
+                  ),
+                  if (_cardio) ...[
+                    _section('DURATA'),
+                    _stepRow('Durata', fmtSec(_cardioSec), _cardioSec > 60 ? () => setState(() => _cardioSec -= 60) : null,
+                        () => setState(() => _cardioSec += 60)),
+                    Wrap(spacing: 6, children: [
+                      for (final m in const [5, 10, 15, 20, 30])
+                        _chip('$m min', _cardioSec == m * 60, () => setState(() => _cardioSec = m * 60)),
+                    ]),
+                  ] else ...[
+                    _section('SCHEMA'),
+                    Wrap(spacing: 6, runSpacing: 0, children: [
+                      for (final s in widget.schemes)
+                        _chip(schemeLabel(s), _listEq(reps, schemeReps(s)), () => _applyReps(schemeReps(s))),
+                    ]),
+                    const SizedBox(height: 6),
+                    _stepRow('Serie', '$_sets', _sets > 1 ? () => _setSets(_sets - 1) : null, _sets < 10 ? () => _setSets(_sets + 1) : null),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Expanded(child: Text('Ripetizioni per serie', style: TextStyle(fontSize: 14))),
+                        SizedBox(
+                          width: 72,
+                          child: TextField(
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                            decoration: const InputDecoration(hintText: 'tutte', isDense: true),
+                            onChanged: (v) {
+                              if (int.tryParse(v) == null) return;
+                              setState(() {
+                                for (final c in _reps) {
+                                  c.text = v;
+                                }
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    _repsGrid(),
+                    _section('RECUPERO'),
+                    _stepRow('Tra le serie', fmtSec(_rec), _rec > 0 ? () => setState(() => _rec = scala.max(0, _rec - 15)) : null,
+                        () => setState(() => _rec += 15)),
+                    Wrap(spacing: 6, children: [
+                      for (final v in const [60, 90, 120, 180]) _chip(fmtSec(v), _rec == v, () => setState(() => _rec = v)),
+                    ]),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: const Text('Avvicinamento ai carichi', style: TextStyle(fontSize: 14)),
+                      subtitle: const Text('Serie leggere fino al top set, proposte prima dell\'esercizio'),
+                      value: _warmup,
+                      onChanged: (v) => setState(() => _warmup = v),
+                    ),
+                  ],
+                  _section('NOTE PER L\'ATLETA'),
+                  TextField(
+                    controller: _note,
+                    minLines: 1,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: 'es. Focus sulla fase eccentrica',
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white.withAlpha(12),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    children: [
+                      if (oneRm != null && !_cardio)
+                        _chip('Carichi in nota', _note.text.contains('Carichi: '), () {
+                          final kg = reps.map((r) => fmtNumIt(kgForReps(oneRm, r))).toList();
+                          _toggleTag('Carichi: ${kg.toSet().length == 1 ? kg.first : kg.join('/')} kg', prefix: 'Carichi: ');
+                        }),
+                      for (final t in kNoteTags) _chip(t, _hasTag(t), () => _toggleTag(t)),
+                    ],
+                  ),
+                  _section('SUPERSERIE / CIRCUITO'),
+                  const Text('Stesso numero a esercizi consecutivi: si eseguono di fila, senza riposo tra loro.',
+                      style: TextStyle(color: Colors.white38, fontSize: 11)),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, children: [
+                    for (var g = 0; g <= 5; g++) _chip(g == 0 ? 'No' : '$g', _superset == g, () => setState(() => _superset = g)),
+                  ]),
+                  _section('CAMBIO ESERCIZIO'),
+                  _stepRow('Pausa dopo l\'esercizio', fmtSec(_pause), _pause > 0 ? () => setState(() => _pause = scala.max(0, _pause - 30)) : null,
+                      () => setState(() => _pause += 30)),
+                ],
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + MediaQuery.viewPaddingOf(context).bottom),
+              decoration: const BoxDecoration(color: Color(0xFF151517), border: Border(top: BorderSide(color: Colors.white10))),
+              child: Column(
+                children: [
+                  Text(summary, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  if (volume != null)
+                    Text(volume, style: const TextStyle(color: Colors.amber, fontSize: 12), textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      if (widget.editIndex == null) ...[
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.amber,
+                              side: const BorderSide(color: Colors.amber),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            onPressed: () => _save(next: true),
+                            child: const Text('Salva e nuovo', maxLines: 1),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.amber,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          onPressed: _save,
+                          child: const Text('SALVA', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+bool _listEq(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
