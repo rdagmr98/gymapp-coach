@@ -267,6 +267,28 @@ class ExerciseConfig {
 }
 
 final Map<String, String?> _autoImgCache = {};
+final Map<String, ExerciseInfo?> _infoCache = {};
+
+ExerciseInfo? exerciseInfo(ExerciseConfig e) => _infoCache.putIfAbsent('${e.name}#${e.gifFilename}',
+    () => (e.gifFilename != null ? findByGifSlug(e.gifFilename!) : null) ?? findAnyExercise(e.name));
+
+/// Durata stimata della sessione: ~40 s a serie + recupero + cambio esercizio, cardio a tempo.
+// ponytail: stima grezza (ignora superserie e avvicinamento), basta per l'ordine di grandezza
+int sessionMinutes(WorkoutDay d) => (d.exercises.fold<int>(0, (s, e) =>
+    s + (e.isCardio ? e.cardioSeconds : e.targetSets * (40 + e.recoveryTime)) + e.interExercisePause) / 60).round();
+
+int sessionSets(WorkoutDay d) => d.exercises.fold(0, (s, e) => s + (e.isCardio ? 0 : e.targetSets));
+
+/// Serie per gruppo muscolare (categoria del catalogo) su tutta la scheda, cardio e "altro" esclusi.
+Map<String, int> setsPerGroup(List<WorkoutDay> days) {
+  final n = <String, int>{};
+  for (final e in days.expand((d) => d.exercises)) {
+    final c = e.isCardio ? null : exerciseInfo(e)?.category;
+    if (c == null || c == 'cardio' || c == 'altro') continue;
+    n[c] = (n[c] ?? 0) + e.targetSets;
+  }
+  return n;
+}
 
 /// Immagine muscoli del giorno dagli esercizi (categoria del catalogo): petto+spalle+tricipiti = push,
 /// dorso+bicipiti = pull, gambe+glutei = gambe, altrimenti il muscolo più presente.
@@ -277,7 +299,7 @@ String? autoMuscleImage(List<ExerciseConfig> ex) {
     const known = {'petto', 'dorso', 'spalle', 'braccia', 'bicipiti', 'tricipiti', 'gambe', 'glutei'};
     final n = <String, int>{};
     for (final e in ex) {
-      final info = (e.gifFilename != null ? findByGifSlug(e.gifFilename!) : null) ?? findAnyExercise(e.name);
+      final info = exerciseInfo(e);
       if (info == null) continue;
       var c = info.category;
       if (c == 'braccia' && info.muscleImages.isNotEmpty) c = info.muscleImages.first.replaceAll('.png', '');
@@ -1710,6 +1732,67 @@ class _ClientDetailViewState extends State<ClientDetailView>
     widget.onUpdate();
   }
 
+  /// Serie per gruppo muscolare su tutta la scheda: si vede subito cosa manca o è troppo.
+  Widget _volumeCard() {
+    final g = setsPerGroup(widget.client.routine).entries.toList()..sort((a, b) => b.value - a.value);
+    if (g.isEmpty) return const SizedBox.shrink();
+    return Card(
+      margin: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('SERIE PER GRUPPO (TUTTA LA SCHEDA)',
+                style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final e in g)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withAlpha(12),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(kBodyPartIcons[e.key] ?? Icons.fitness_center_rounded, size: 14, color: Colors.amber),
+                      const SizedBox(width: 6),
+                      Text('${e.key[0].toUpperCase()}${e.key.substring(1)} ',
+                          style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text('${e.value}', style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ]),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _rimuoviEsercizio(WorkoutDay day, int exIdx) {
+    final ex = day.exercises.removeAt(exIdx);
+    setState(() {});
+    widget.onUpdate();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('${ex.name} rimosso'),
+        action: SnackBarAction(
+          label: 'ANNULLA',
+          onPressed: () {
+            if (!mounted) return;
+            setState(() => day.exercises.insert(exIdx.clamp(0, day.exercises.length), ex));
+            widget.onUpdate();
+          },
+        ),
+      ));
+  }
+
   Widget _buildRoutineList() => ListView(
     padding: const EdgeInsets.all(15),
     children: [
@@ -1741,6 +1824,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
           ),
         ],
       ),
+      _volumeCard(),
       ReorderableListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -1779,14 +1863,26 @@ class _ClientDetailViewState extends State<ClientDetailView>
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      day.dayName,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        color: Colors.amber,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          day.dayName,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: Colors.amber,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (day.exercises.isNotEmpty)
+                          Text(
+                            '${day.exercises.length} esercizi · ${sessionSets(day)} serie · ~${sessionMinutes(day)} min',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: const TextStyle(color: Colors.white38, fontSize: 11),
+                          ),
+                      ],
                     ),
                   ),
                   // Bottone immagine muscolare
@@ -1843,8 +1939,10 @@ class _ClientDetailViewState extends State<ClientDetailView>
                       _reorderExercises(dayIdx, oldIndex, newIndex),
                   itemBuilder: (_, exIdx) {
                     final ex = day.exercises[exIdx];
-                    final exerciseTile = Container(
+                    final exerciseTile = GestureDetector(
                       key: ObjectKey(ex),
+                      onTap: () => _addExDialog(dayIdx, editIndex: exIdx),
+                      child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1C1C1E),
@@ -1938,44 +2036,26 @@ class _ClientDetailViewState extends State<ClientDetailView>
                               ),
                             ),
                           ),
-                          // Actions
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit_rounded, color: Colors.white38, size: 18),
-                                onPressed: () => _addExDialog(dayIdx, editIndex: exIdx),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                              ),
-                              const SizedBox(height: 4),
-                              IconButton(
-                                icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 18),
-                                onPressed: () {
-                                  setState(() => day.exercises.removeAt(exIdx));
-                                  widget.onUpdate();
-                                },
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                              ),
-                              const SizedBox(height: 4),
-                              ReorderableDragStartListener(
-                                index: exIdx,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4),
-                                  child: Icon(
-                                    Icons.drag_indicator_rounded,
-                                    color: _isReordering ? Colors.amber : Colors.white54,
-                                    size: 22,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                            ],
+                          // Azioni: tocco sulla card = modifica
+                          IconButton(
+                            tooltip: 'Rimuovi',
+                            icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 20),
+                            onPressed: () => _rimuoviEsercizio(day, exIdx),
                           ),
-                          const SizedBox(width: 8),
+                          ReorderableDragStartListener(
+                            index: exIdx,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                              child: Icon(
+                                Icons.drag_indicator_rounded,
+                                color: _isReordering ? Colors.amber : Colors.white54,
+                                size: 22,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
+                    ),
                     );
                     return ReorderableDelayedDragStartListener(
                       key: ObjectKey(ex),
@@ -2008,13 +2088,21 @@ class _ClientDetailViewState extends State<ClientDetailView>
                   ),
                 ),
                 const Divider(height: 1, color: Colors.white10),
-                // Azioni sessione
+                // Azioni sessione (OverflowBar: su schermi stretti o testo grande va a capo invece di sforare)
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  child: Row(
+                  child: TextButtonTheme(
+                    data: TextButtonThemeData(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                    child: OverflowBar(
+                    alignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Rinomina
                       TextButton.icon(
@@ -2074,7 +2162,21 @@ class _ClientDetailViewState extends State<ClientDetailView>
                           );
                         },
                       ),
-                      const Spacer(),
+                      TextButton.icon(
+                        icon: const Icon(Icons.copy_rounded, size: 16, color: Colors.blueAccent),
+                        label: const Text('Duplica', style: TextStyle(color: Colors.blueAccent, fontSize: 13)),
+                        onPressed: () {
+                          // nome unico: in gym_app lo storico segue il nome del giorno
+                          var n = 2;
+                          while (widget.client.routine.any((x) => x.dayName == '${day.dayName} ($n)')) {
+                            n++;
+                          }
+                          final copia = WorkoutDay.fromJson(jsonDecode(jsonEncode(day.toJson())))
+                            ..dayName = '${day.dayName} ($n)';
+                          setState(() => widget.client.routine.insert(dayIdx + 1, copia));
+                          widget.onUpdate();
+                        },
+                      ),
                       // Elimina sessione
                       TextButton.icon(
                         icon: const Icon(
@@ -2083,7 +2185,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                           color: Colors.redAccent,
                         ),
                         label: const Text(
-                          'Elimina sessione',
+                          'Elimina',
                           style: TextStyle(
                             color: Colors.redAccent,
                             fontSize: 13,
@@ -2131,6 +2233,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                         },
                       ),
                     ],
+                  ),
                   ),
                 ),
               ],
@@ -2211,41 +2314,6 @@ class _ClientDetailViewState extends State<ClientDetailView>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Wrap(
-                    spacing: 5,
-                    alignment: WrapAlignment.center,
-                    children: setSuggestions
-                        .map(
-                          (s) => ActionChip(
-                            backgroundColor: Colors.blueGrey.shade900,
-                            label: Text(
-                              s['label'],
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.amber,
-                              ),
-                            ),
-                            onPressed: () => setS(() {
-                              sets = s['sets'];
-                              setsCtrl.text = sets.toString();
-                              if (s.containsKey('repsList')) {
-                                List<int> reps = s['repsList'];
-                                for (int i = 0; i < ctrls.length; i++) {
-                                  if (i < reps.length) {
-                                    ctrls[i].text = reps[i].toString();
-                                  }
-                                }
-                              } else {
-                                for (var ct in ctrls) {
-                                  ct.text = s['reps'].toString();
-                                }
-                              }
-                            }),
-                          ),
-                        )
-                        .toList(),
-                  ),
-
                   // SUGGERIMENTI ESERCIZI — decommentare il blocco per riattivarli
                   // const Divider(),
                   // Wrap(
@@ -2565,6 +2633,40 @@ class _ClientDetailViewState extends State<ClientDetailView>
                       onChanged: (v) => setS(() => warmup = v),
                     ),
                   if (!cardio) ...[
+                  Wrap(
+                    spacing: 5,
+                    alignment: WrapAlignment.center,
+                    children: setSuggestions
+                        .map(
+                          (s) => ActionChip(
+                            backgroundColor: Colors.blueGrey.shade900,
+                            label: Text(
+                              s['label'],
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Colors.amber,
+                              ),
+                            ),
+                            onPressed: () => setS(() {
+                              sets = s['sets'];
+                              setsCtrl.text = sets.toString();
+                              if (s.containsKey('repsList')) {
+                                List<int> reps = s['repsList'];
+                                for (int i = 0; i < ctrls.length; i++) {
+                                  if (i < reps.length) {
+                                    ctrls[i].text = reps[i].toString();
+                                  }
+                                }
+                              } else {
+                                for (var ct in ctrls) {
+                                  ct.text = s['reps'].toString();
+                                }
+                              }
+                            }),
+                          ),
+                        )
+                        .toList(),
+                  ),
                   Row(
                     children: [
                       Expanded(
