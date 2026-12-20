@@ -14,6 +14,7 @@ import 'package:file_picker/file_picker.dart';
 import 'exercise_catalog.dart';
 import 'gif_exercise_catalog.dart';
 import 'progress_analysis.dart';
+import 'coach_sync.dart';
 import 'workout_templates.dart';
 
 // MethodChannel per condivisione nativa e lettura file
@@ -584,16 +585,178 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(
       this,
     ); // 2. Registra l'ascolto per il "resume"
-    _loadData();
+    _loadData().then((_) => _syncPull());
     _initDeepLinks();
     _checkClipboardForLog(); // 3. Controllo immediato all'avvio
+    // ponytail: polling ogni minuto solo ad app aperta; con ETag la risposta 304 non consuma quota GitHub
+    _syncTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) _syncPull();
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this); // Rimuove l'ascolto
     _linkSubscription?.cancel();
+    _syncTimer?.cancel();
     super.dispose();
+  }
+
+  Timer? _syncTimer;
+  Map<String, DateTime> _syncSeen = {};
+  bool _syncBusy = false;
+
+  /// Log dei clienti collegati in tempo reale (GymApp li invia dopo ogni allenamento).
+  Future<String?> _syncPull() async {
+    if (_syncBusy) return null;
+    _syncBusy = true;
+    try {
+      final got = await syncPull();
+      for (final c in clients) {
+        final logs = got[syncIdFor(c.id)];
+        if (logs == null) continue;
+        c.performanceLogs = logs;
+        await saveClientLogs(c);
+      }
+      final seen = await syncLastSeen();
+      if (!mounted) return null;
+      setState(() => _syncSeen = seen);
+      if (got.isNotEmpty) syncTick.value++;
+      return null;
+    } catch (e) {
+      return '$e';
+    } finally {
+      _syncBusy = false;
+    }
+  }
+
+  static String _fa(DateTime t) {
+    final d = DateTime.now().difference(t);
+    if (d.inMinutes < 2) return 'adesso';
+    if (d.inHours < 1) return '${d.inMinutes} min fa';
+    if (d.inDays < 1) return '${d.inHours} h fa';
+    return d.inDays == 1 ? 'ieri' : '${d.inDays} giorni fa';
+  }
+
+  Future<void> _syncSettings() async {
+    final p = await SharedPreferences.getInstance();
+    final repo = TextEditingController(text: p.getString('sync_repo') ?? kSyncDefaultRepo);
+    final token = TextEditingController(text: p.getString('sync_token') ?? '');
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text("Tempo reale con GymApp"),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Con il token impostato, le schede che condividi portano il collegamento: "
+                "il cliente che accetta in GymApp ti invia i progressi dopo ogni allenamento "
+                "e li vedi qui senza che ti mandi file.\n\n"
+                "Token: GitHub > Settings > Developer settings > Fine-grained tokens, "
+                "solo il repo indicato sotto, permesso Contents: Read and write. "
+                "Il token viaggia dentro la scheda: non pubblicarla mai sulla pagina del Logbook.",
+                style: TextStyle(fontSize: 13, color: Colors.white70),
+              ),
+              const SizedBox(height: 16),
+              const Text("Repo GitHub privato", style: TextStyle(fontSize: 12, color: Colors.white54)),
+              TextField(controller: repo),
+              const SizedBox(height: 12),
+              const Text("Token", style: TextStyle(fontSize: 12, color: Colors.white54)),
+              TextField(controller: token, obscureText: true),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text("ANNULLA")),
+          ElevatedButton(onPressed: () => Navigator.pop(c, true), child: const Text("SALVA")),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await syncConfigSave(repo.text, token.text);
+    final err = token.text.trim().isEmpty ? null : await _syncPull();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(token.text.trim().isEmpty
+          ? "Tempo reale disattivato"
+          : err == null
+              ? "Collegato. Ricondividi la scheda ai clienti per attivarlo."
+              : "Errore: $err"),
+      backgroundColor: err == null ? Colors.green : Colors.red,
+    ));
+  }
+
+  /// Backup di tutti gli atleti con schede e progressi (il token non ci va).
+  Future<void> _esportaBackup() async {
+    final data = jsonEncode({
+      'tipo': 'BACKUP_GYMCOACH',
+      'creato': DateTime.now().toIso8601String(),
+      'clienti': [for (final c in clients) {...c.toJson(), 'logs': c.performanceLogs}],
+    });
+    final d = DateTime.now();
+    final name = 'gymcoach_backup_${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}.json';
+    final bytes = Uint8List.fromList(utf8.encode(data));
+    try {
+      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        final file = File('${(await getTemporaryDirectory()).path}/$name');
+        await file.writeAsBytes(bytes, flush: true);
+        await _gymFileChannel.invokeMethod('shareFile', {'path': file.path, 'name': name});
+      } else {
+        await FilePicker.platform.saveFile(fileName: name, bytes: bytes);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Backup non riuscito: $e")));
+      }
+    }
+  }
+
+  Future<void> _ripristinaBackup() async {
+    final res = await FilePicker.platform.pickFiles(withData: true);
+    if (res == null || res.files.isEmpty) return;
+    final f = res.files.single;
+    final List<Client> nuovi;
+    try {
+      final text = f.bytes != null
+          ? utf8.decode(f.bytes!, allowMalformed: true)
+          : await File(f.path!).readAsString();
+      final m = jsonDecode(text.replaceFirst('\uFEFF', '')) as Map;
+      if (m['tipo'] != 'BACKUP_GYMCOACH') throw const FormatException();
+      nuovi = [
+        for (final j in m['clienti'] as List)
+          Client.fromJson(Map<String, dynamic>.from(j as Map))
+            ..performanceLogs = [
+              for (final l in (j['logs'] as List? ?? const [])) Map<String, dynamic>.from(l as Map),
+            ],
+      ];
+    } catch (_) {
+      _mostraErroreImportazione("Il file non è un backup di GymCoach.");
+      return;
+    }
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text("Ripristina backup"),
+        content: Text(
+          "I ${clients.length} atleti attuali vengono sostituiti dai ${nuovi.length} del backup, con schede e progressi.",
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text("ANNULLA")),
+          ElevatedButton(onPressed: () => Navigator.pop(c, true), child: const Text("RIPRISTINA")),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => clients = nuovi);
+    await _saveData();
+    for (final c in nuovi) {
+      await saveClientLogs(c);
+    }
   }
 
   // QUESTO FA SCATTARE L'INCOLLA QUANDO TORNI NELL'APP (da WhatsApp ad esempio)
@@ -601,6 +764,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkClipboardForLog();
+      _syncPull();
     }
   }
 
@@ -982,6 +1146,14 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
             tooltip: "Importa scheda (.workout)",
             onPressed: _importaSchedaWorkout,
           ),
+          PopupMenuButton<int>(
+            onSelected: (v) => [_syncSettings, _esportaBackup, _ripristinaBackup][v](),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 0, child: ListTile(leading: Icon(Icons.sync_rounded), title: Text("Tempo reale con GymApp"))),
+              PopupMenuItem(value: 1, child: ListTile(leading: Icon(Icons.save_alt_rounded), title: Text("Esporta backup"))),
+              PopupMenuItem(value: 2, child: ListTile(leading: Icon(Icons.restore_rounded), title: Text("Ripristina backup"))),
+            ],
+          ),
         ],
       ),
       body: clients.isEmpty
@@ -992,7 +1164,10 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
                 style: TextStyle(color: Colors.white38),
               ),
             )
-          : ListView.builder(
+          : RefreshIndicator(
+        onRefresh: _syncPull,
+        child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
         // spazio sotto per il FAB, che altrimenti copre l'ultimo atleta
         padding: const EdgeInsets.only(top: 4, bottom: 96),
         itemCount: clients.length,
@@ -1011,9 +1186,13 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           subtitle: Text(
-            clients[i].routine.isEmpty
-                ? "Nessuna scheda"
-                : "${clients[i].routine.length} ${clients[i].routine.length == 1 ? 'sessione' : 'sessioni'}",
+            [
+              clients[i].routine.isEmpty
+                  ? "Nessuna scheda"
+                  : "${clients[i].routine.length} ${clients[i].routine.length == 1 ? 'sessione' : 'sessioni'}",
+              if (_syncSeen[syncIdFor(clients[i].id)] case final t?) "in tempo reale · ${_fa(t)}",
+            ].join(' · '),
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white38, fontSize: 12),
           ),
           trailing: Row(
@@ -1051,6 +1230,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
             ),
           ),
         ),
+      ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _addClient,
@@ -1343,16 +1523,20 @@ class _ClientDetailViewState extends State<ClientDetailView>
       duration: const Duration(milliseconds: 180),
     );
     _tabController = TabController(length: 2, vsync: this);
+    syncTick.addListener(_onSync);
     // ponytail: i file in arrivo (.gymlog e .workout) li gestisce solo la dashboard;
     // un secondo listener qui leggeva i content:// con File.fromUri e mostrava un errore.
   }
 
   @override
   void dispose() {
+    syncTick.removeListener(_onSync);
     _wiggleCtrl.dispose();
     _tabController.dispose();
     super.dispose();
   }
+
+  void _onSync() => setState(() {});
 
   void _setReordering(bool value) {
     if (_isReordering == value) return;
@@ -3373,7 +3557,12 @@ class _ClientDetailViewState extends State<ClientDetailView>
 
   void _condividiSchedaFile() async {
     final routineList = widget.client.routine.map((e) => e.toJson()).toList();
-    final envelope = {'clientName': widget.client.name, 'routine': routineList};
+    final sync = await syncConfig();
+    final envelope = {
+      'clientName': widget.client.name,
+      'routine': routineList,
+      if (sync != null) 'sync': {'repo': sync.repo, 'token': sync.token, 'id': syncIdFor(widget.client.id)},
+    };
     final String jsonScheda = jsonEncode(envelope);
     final String contenutoFile = "TIPO:SCHEDA_GYM\n$jsonScheda";
 

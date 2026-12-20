@@ -139,6 +139,9 @@ void main() {
 
       expect(find.text('AGGIORNA STORICO / IMPORTA LOG'), findsOneWidget);
       expect(find.text('RIEPILOGO'), findsOneWidget);
+      // a 344 dp la card VALUTAZIONE porta gli esercizi sotto lo schermo
+      await tester.scrollUntilVisible(find.text('Squat'), 200,
+          scrollable: find.descendant(of: find.byType(ProgressiTab), matching: find.byType(Scrollable)).first);
       expect(find.text('Panca piana'), findsOneWidget);
       expect(find.text('Trazioni alla sbarra'), findsOneWidget);
       expect(find.text('Squat'), findsOneWidget);
