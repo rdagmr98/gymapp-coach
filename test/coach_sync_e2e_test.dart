@@ -18,4 +18,16 @@ void main() {
     expect((await syncLastSeen()).containsKey('e2etest'), isTrue);
     expect(await syncPull(), isEmpty); // 304 o sha invariato
   }, skip: token == null ? 'serve GYM_SYNC_TOKEN' : null);
+  test('invia schede/e2etest.json e poi la aggiorna', () async {
+    SharedPreferences.setMockInitialValues({});
+    await syncConfigSave(kSyncDefaultRepo, token!);
+    Map<String, dynamic> plan(int reps) => {
+      'clientName': 'Prova E2E',
+      'routine': [
+        {'dayName': 'A', 'exercises': [{'name': 'Panca piana', 'targetSets': 3, 'repsList': [reps, reps, reps]}]},
+      ],
+    };
+    expect(await syncPushPlan('e2etest', plan(8)), isTrue);
+    expect(await syncPushPlan('e2etest', plan(10)), isTrue); // con lo sha in cache
+  }, skip: token == null ? 'serve GYM_SYNC_TOKEN' : null);
 }

@@ -599,6 +599,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this); // Rimuove l'ascolto
     _linkSubscription?.cancel();
     _syncTimer?.cancel();
+    _planTimer?.cancel();
     super.dispose();
   }
 
@@ -622,12 +623,33 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
       if (!mounted) return null;
       setState(() => _syncSeen = seen);
       if (got.isNotEmpty) syncTick.value++;
+      await _syncPushPlans();
       return null;
     } catch (e) {
       return '$e';
     } finally {
       _syncBusy = false;
     }
+  }
+
+  Timer? _planTimer;
+
+  /// Schede modificate dei clienti collegati: inviate a GymApp (confronto con l'ultima inviata).
+  Future<void> _syncPushPlans() async {
+    final p = await SharedPreferences.getInstance();
+    final sent = Map<String, dynamic>.from(jsonDecode(p.getString('sync_plan_sent') ?? '{}'));
+    for (final c in List.of(clients)) {
+      final id = syncIdFor(c.id);
+      if (!_syncSeen.containsKey(id)) continue; // non collegato
+      final routine = jsonEncode(c.routine.map((e) => e.toJson()).toList());
+      if (sent[id] == routine) continue;
+      try {
+        if (await syncPushPlan(id, {'clientName': c.name, 'routine': jsonDecode(routine)})) sent[id] = routine;
+      } catch (_) {
+        // offline: riprova alla prossima lettura (ogni minuto)
+      }
+    }
+    await p.setString('sync_plan_sent', jsonEncode(sent));
   }
 
   static String _fa(DateTime t) {
@@ -1133,6 +1155,9 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
       'clients_data',
       jsonEncode(clients.map((e) => e.toJson()).toList()),
     );
+    // ponytail: 5 s di quiete, così una sessione di modifiche fa un solo commit per cliente
+    _planTimer?.cancel();
+    _planTimer = Timer(const Duration(seconds: 5), _syncPushPlans);
   }
 
   @override

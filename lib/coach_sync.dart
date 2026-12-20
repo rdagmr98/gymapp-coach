@@ -88,6 +88,32 @@ Future<Map<String, List<Map<String, dynamic>>>> syncPull() async {
   return out;
 }
 
+/// Scheda del cliente collegato su schede/<syncId>.json: GymApp la applica alla prossima apertura.
+/// sha in cache; su 409/422 (sha mancante o vecchio) lo rilegge.
+Future<bool> syncPushPlan(String syncId, Map<String, dynamic> envelope) async {
+  final cfg = await syncConfig();
+  if (cfg == null) return false;
+  final p = await SharedPreferences.getInstance();
+  final h = {'Authorization': 'Bearer ${cfg.token}', 'Accept': 'application/vnd.github+json'};
+  final url = Uri.https('api.github.com', '/repos/${cfg.repo}/contents/schede/$syncId.json');
+  final shas = Map<String, dynamic>.from(jsonDecode(p.getString('sync_plan_shas') ?? '{}'));
+  final content = base64Encode(utf8.encode(jsonEncode({...envelope, 'updatedAt': DateTime.now().toIso8601String()})));
+  Future<http.Response> put(Object? sha) => http.put(
+    url,
+    headers: h,
+    body: jsonEncode({'message': 'scheda $syncId', 'content': content, 'sha': ?sha}),
+  );
+  var r = await put(shas[syncId]);
+  if (r.statusCode == 409 || r.statusCode == 422) {
+    final g = await http.get(url, headers: h);
+    r = await put(g.statusCode == 200 ? jsonDecode(g.body)['sha'] : null);
+  }
+  if (r.statusCode != 200 && r.statusCode != 201) return false;
+  shas[syncId] = jsonDecode(r.body)['content']['sha'];
+  await p.setString('sync_plan_shas', jsonEncode(shas));
+  return true;
+}
+
 class SyncAuthException implements Exception {
   const SyncAuthException();
   @override
