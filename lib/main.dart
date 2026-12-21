@@ -274,6 +274,45 @@ ExerciseInfo? exerciseInfo(ExerciseConfig e) => _infoCache.putIfAbsent('${e.name
     () => (e.gifFilename != null ? findByGifSlug(e.gifFilename!) : null) ?? findAnyExercise(e.name));
 
 /// Durata stimata della sessione: ~40 s a serie + recupero + cambio esercizio, cardio a tempo.
+/// Superserie coerenti: ogni gruppo è una fila di almeno 2 esercizi consecutivi, numerati 1, 2, 3… in ordine.
+/// Dopo collega, elimina e riordina non restano gruppi da un esercizio solo (gym_app li tratterebbe da superserie).
+void sistemaSuperserie(List<ExerciseConfig> ex) {
+  var n = 0;
+  for (var i = 0; i < ex.length;) {
+    final g = ex[i].supersetGroup;
+    var j = i + 1;
+    while (g > 0 && j < ex.length && ex[j].supersetGroup == g) {
+      j++;
+    }
+    final nuovo = j - i >= 2 ? ++n : 0;
+    for (var k = i; k < j; k++) {
+      ex[k].supersetGroup = nuovo;
+    }
+    i = j;
+  }
+}
+
+bool collegati(List<ExerciseConfig> ex, int i) =>
+    i >= 0 && i + 1 < ex.length && ex[i].supersetGroup > 0 && ex[i].supersetGroup == ex[i + 1].supersetGroup;
+
+/// Collega l'esercizio i al successivo (2 = superserie, 3+ = circuito) o, se già collegati, li separa.
+void collega(List<ExerciseConfig> ex, int i) {
+  final g = ex[i].supersetGroup;
+  final nuovo = ex.fold(0, (m, e) => scala.max(m, e.supersetGroup)) + 1;
+  if (collegati(ex, i)) {
+    for (var k = i + 1; k < ex.length && ex[k].supersetGroup == g; k++) {
+      ex[k].supersetGroup = nuovo;
+    }
+  } else {
+    final a = g > 0 ? g : nuovo, old = ex[i + 1].supersetGroup;
+    ex[i].supersetGroup = a;
+    for (var k = i + 1; k < ex.length && (k == i + 1 || (old > 0 && ex[k].supersetGroup == old)); k++) {
+      ex[k].supersetGroup = a;
+    }
+  }
+  sistemaSuperserie(ex);
+}
+
 // ponytail: stima grezza (ignora superserie e avvicinamento), basta per l'ordine di grandezza
 int sessionMinutes(WorkoutDay d) => (d.exercises.fold<int>(0, (s, e) =>
     s + (e.isCardio ? e.cardioSeconds : e.targetSets * (40 + e.recoveryTime)) + e.interExercisePause) / 60).round();
@@ -1200,6 +1239,10 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
           .toList();
       for (final c in loaded) {
         c.performanceLogs = loadClientLogs(prefs, c.id);
+        // schede fatte coi vecchi numeri 1-5: niente gruppi orfani o spezzati
+        for (final d in c.routine) {
+          sistemaSuperserie(d.exercises);
+        }
       }
       setState(() => clients = loaded);
     }
@@ -1245,78 +1288,136 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
                 style: TextStyle(color: Colors.white38),
               ),
             )
-          : RefreshIndicator(
-        onRefresh: _syncPull,
-        child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        // spazio sotto per il FAB, che altrimenti copre l'ultimo atleta
-        padding: const EdgeInsets.only(top: 4, bottom: 96),
-        itemCount: clients.length,
-        itemBuilder: (ctx, i) => ListTile(
-          leading: CircleAvatar(
-            backgroundColor: Theme.of(ctx).colorScheme.primary.withAlpha(40),
-            foregroundColor: Theme.of(ctx).colorScheme.primary,
-            child: Text(
-              clients[i].name.trim().isEmpty ? '?' : clients[i].name.trim()[0].toUpperCase(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          title: Text(
-            clients[i].name,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          subtitle: Text(
-            [
-              clients[i].routine.isEmpty
-                  ? "Nessuna scheda"
-                  : "${clients[i].routine.length} ${clients[i].routine.length == 1 ? 'sessione' : 'sessioni'}",
-              if (_syncSeen[syncIdFor(clients[i].id)] case final t?) "in tempo reale · ${_fa(t)}",
-            ].join(' · '),
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white38, fontSize: 12),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.copy_outlined,
-                  color: Colors.white38,
-                  size: 20,
-                ),
-                tooltip: "Duplica scheda",
-                onPressed: () => _duplicateClient(i),
+          : Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
+                child: Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _cercaCtrl,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: 'Cerca tra ${clients.length} atleti',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _cercaCtrl.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () => setState(_cercaCtrl.clear),
+                              ),
+                        filled: true,
+                        fillColor: Colors.white.withAlpha(12),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: _perRecenti ? 'Ordine: ultimo allenamento' : 'Ordine: alfabetico',
+                    icon: Icon(_perRecenti ? Icons.history_rounded : Icons.sort_by_alpha_rounded),
+                    onPressed: () => setState(() => _perRecenti = !_perRecenti),
+                  ),
+                ]),
               ),
-              IconButton(
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: Colors.white38,
-                  size: 20,
-                ),
-                tooltip: "Rinomina",
-                onPressed: () => _renameClient(i),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.red),
-                onPressed: () => _confirmDeleteClient(i),
-              ),
-            ],
-          ),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (c) =>
-                  ClientDetailView(client: clients[i], onUpdate: _saveData),
-            ),
-          ),
-        ),
-      ),
-      ),
+              Expanded(child: _listaAtleti()),
+            ]),
       floatingActionButton: FloatingActionButton(
         onPressed: _addClient,
         child: const Icon(Icons.person_add),
       ),
+    );
+  }
+
+  final _cercaCtrl = TextEditingController();
+  bool _perRecenti = false;
+
+  /// Ultimo allenamento registrato (dai progressi), null se nessuno.
+  static DateTime? _ultimoAllenamento(Client c) {
+    DateTime? m;
+    for (final l in c.performanceLogs) {
+      final d = _logDate(l['date']);
+      if (d != null && (m == null || d.isAfter(m))) m = d;
+    }
+    return m;
+  }
+
+  static String _giorniFa(DateTime d) {
+    final n = DateUtils.dateOnly(DateTime.now()).difference(DateUtils.dateOnly(d)).inDays;
+    return n <= 0 ? 'oggi' : (n == 1 ? 'ieri' : '$n giorni fa');
+  }
+
+  Widget _listaAtleti() {
+    final q = _normName(_cercaCtrl.text);
+    final ultimo = {for (final c in clients) c: _ultimoAllenamento(c)};
+    final visibili = [for (final c in clients) if (q.isEmpty || _normName(c.name).contains(q)) c]
+      ..sort(_perRecenti
+          ? (a, b) => (ultimo[b] ?? DateTime(0)).compareTo(ultimo[a] ?? DateTime(0))
+          : (a, b) => _normName(a.name).compareTo(_normName(b.name)));
+    return RefreshIndicator(
+      onRefresh: _syncPull,
+      child: visibili.isEmpty
+          ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text('Nessun atleta per «${_cercaCtrl.text.trim()}»',
+                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white38)),
+              ),
+            ])
+          : ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              // spazio sotto per il FAB, che altrimenti copre l'ultimo atleta
+              padding: const EdgeInsets.only(top: 4, bottom: 96),
+              itemCount: visibili.length,
+              itemBuilder: (ctx, k) {
+                final c = visibili[k];
+                final serie = c.routine.fold(0, (n, d) => n + d.exercises.fold(0, (m, e) => m + (e.isCardio ? 0 : e.targetSets)));
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(ctx).colorScheme.primary.withAlpha(40),
+                    foregroundColor: Theme.of(ctx).colorScheme.primary,
+                    child: Text(
+                      c.name.trim().isEmpty ? '?' : c.name.trim()[0].toUpperCase(),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  title: Text(c.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(
+                    [
+                      c.routine.isEmpty
+                          ? "Nessuna scheda"
+                          : "${c.routine.length} ${c.routine.length == 1 ? 'sessione' : 'sessioni'} · $serie serie",
+                      if (ultimo[c] case final d?) "allenato ${_giorniFa(d)}",
+                      if (_syncSeen[syncIdFor(c.id)] case final t?) "in tempo reale · ${_fa(t)}",
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  ),
+                  trailing: PopupMenuButton<int>(
+                    icon: const Icon(Icons.more_vert_rounded, color: Colors.white38),
+                    onSelected: (v) {
+                      final i = clients.indexOf(c);
+                      [_duplicateClient, _renameClient, _confirmDeleteClient][v](i);
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 0, child: ListTile(leading: Icon(Icons.copy_outlined), title: Text("Duplica scheda"))),
+                      PopupMenuItem(value: 1, child: ListTile(leading: Icon(Icons.edit_outlined), title: Text("Rinomina"))),
+                      PopupMenuItem(
+                        value: 2,
+                        child: ListTile(
+                          leading: Icon(Icons.delete_outline, color: Colors.redAccent),
+                          title: Text("Elimina", style: TextStyle(color: Colors.redAccent)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ClientDetailView(client: c, onUpdate: _saveData)),
+                  ).then((_) => setState(() {})),
+                );
+              },
+            ),
     );
   }
 
@@ -1462,37 +1563,8 @@ class ClientDetailView extends StatefulWidget {
 
 class _ClientDetailViewState extends State<ClientDetailView>
     with TickerProviderStateMixin {
-  /// Collega l'esercizio i al successivo (2 = superserie, 3+ = circuito) o, se già collegati, li separa.
   void _collega(WorkoutDay day, int i) {
-    final ex = day.exercises;
-    final a = ex[i], b = ex[i + 1];
-    int nuovo() => ex.fold(0, (m, e) => e.supersetGroup > m ? e.supersetGroup : m) + 1;
-    setState(() {
-      if (a.supersetGroup > 0 && a.supersetGroup == b.supersetGroup) {
-        final g = a.supersetGroup, g2 = nuovo();
-        for (int k = i + 1; k < ex.length && ex[k].supersetGroup == g; k++) {
-          ex[k].supersetGroup = g2;
-        }
-        for (final x in [g, g2]) {
-          final m = ex.where((e) => e.supersetGroup == x).toList();
-          if (m.length < 2) {
-            for (final e in m) {
-              e.supersetGroup = 0;
-            }
-          }
-        }
-      } else {
-        final g = a.supersetGroup > 0 ? a.supersetGroup : (b.supersetGroup > 0 ? b.supersetGroup : nuovo());
-        final old = b.supersetGroup;
-        if (old > 0 && old != g) {
-          for (final e in ex) {
-            if (e.supersetGroup == old) e.supersetGroup = g;
-          }
-        }
-        a.supersetGroup = g;
-        b.supersetGroup = g;
-      }
-    });
+    setState(() => collega(day.exercises, i));
     widget.onUpdate();
   }
 
@@ -1500,7 +1572,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
   Widget _collegaRow(WorkoutDay day, int i) {
     final ex = day.exercises;
     final g = ex[i].supersetGroup;
-    final linked = g > 0 && g == ex[i + 1].supersetGroup;
+    final linked = collegati(ex, i);
     final size = linked ? ex.where((e) => e.supersetGroup == g).length : 0;
     return Padding(
       padding: const EdgeInsets.only(left: 20),
@@ -1762,6 +1834,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
     setState(() {
       final ex = widget.client.routine[dayIdx].exercises.removeAt(oldIndex);
       widget.client.routine[dayIdx].exercises.insert(newIndex, ex);
+      sistemaSuperserie(widget.client.routine[dayIdx].exercises);
     });
     widget.onUpdate();
   }
@@ -1813,8 +1886,9 @@ class _ClientDetailViewState extends State<ClientDetailView>
   }
 
   void _rimuoviEsercizio(WorkoutDay day, int exIdx) {
+    final gruppi = [for (final e in day.exercises) e.supersetGroup];
     final ex = day.exercises.removeAt(exIdx);
-    setState(() {});
+    setState(() => sistemaSuperserie(day.exercises));
     widget.onUpdate();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -1824,7 +1898,15 @@ class _ClientDetailViewState extends State<ClientDetailView>
           label: 'ANNULLA',
           onPressed: () {
             if (!mounted) return;
-            setState(() => day.exercises.insert(exIdx.clamp(0, day.exercises.length), ex));
+            setState(() {
+              day.exercises.insert(exIdx.clamp(0, day.exercises.length), ex);
+              // ripristina anche le superserie che l'eliminazione aveva sciolto
+              if (day.exercises.length == gruppi.length) {
+                for (var k = 0; k < gruppi.length; k++) {
+                  day.exercises[k].supersetGroup = gruppi[k];
+                }
+              }
+            });
             widget.onUpdate();
           },
         ),
@@ -2319,13 +2401,15 @@ class _ClientDetailViewState extends State<ClientDetailView>
         editIndex: editIndex,
         schemes: setSuggestions,
         openArchive: _apriArchivioEserciziPT,
-        onSave: (e) {
+        onSave: (e, linkPrev) {
           setState(() {
             if (editIndex == null) {
               ex.add(e);
             } else {
               ex[editIndex] = e;
             }
+            final i = editIndex ?? ex.length - 1;
+            if (i > 0 && collegati(ex, i - 1) != linkPrev) collega(ex, i - 1);
           });
           widget.onUpdate();
         },
@@ -4810,8 +4894,8 @@ class _ExerciseEditor extends StatefulWidget {
   final void Function(BuildContext, StateSetter, Function(ExerciseInfo), {void Function(List<ExerciseInfo>)? onSelectMany})
       openArchive;
 
-  /// Aggiunge (editIndex null) o sostituisce l'esercizio nel giorno.
-  final void Function(ExerciseConfig) onSave;
+  /// Aggiunge (editIndex null) o sostituisce l'esercizio nel giorno; linkPrev = in superserie col precedente.
+  final void Function(ExerciseConfig, bool linkPrev) onSave;
   final void Function(List<ExerciseConfig>) onSaveMany;
 
   @override
@@ -4846,7 +4930,13 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
   late int _sets = _old?.isCardio == false ? _old!.targetSets.clamp(1, 10) : 3;
   late int _rec = _old?.recoveryTime ?? 90;
   late int _pause = _old?.interExercisePause ?? 120;
-  late int _superset = _old?.supersetGroup ?? 0;
+  List<ExerciseConfig> get _dayEx => widget.client.routine[widget.dayIdx].exercises;
+  /// Esercizio prima di questo nel giorno (per un nuovo: l'ultimo).
+  ExerciseConfig? get _prev {
+    final i = (widget.editIndex ?? _dayEx.length) - 1;
+    return i >= 0 && i < _dayEx.length ? _dayEx[i] : null;
+  }
+  late bool _linkPrev = widget.editIndex != null && collegati(_dayEx, widget.editIndex! - 1);
   // nuovo esercizio in un giorno vuoto: avvicinamento acceso, come il primo esercizio in gym_app
   late bool _warmup = _old?.warmup ?? widget.client.routine[widget.dayIdx].exercises.isEmpty;
   String? _nameError;
@@ -4893,7 +4983,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
     interExercisePause: _pause,
     notePT: _note.text.trim(),
     noteCliente: _old?.noteCliente ?? '',
-    supersetGroup: _superset,
+    supersetGroup: _old?.supersetGroup ?? 0,
     gifFilename: _gif,
     useQuarterStep: _old?.useQuarterStep ?? false,
     cardioSeconds: _cardio ? _cardioSec : 0,
@@ -4906,7 +4996,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
       _nameFocus.requestFocus();
       return;
     }
-    widget.onSave(_draft());
+    widget.onSave(_draft(), _linkPrev);
     if (!next) {
       Navigator.pop(context);
       return;
@@ -4917,7 +5007,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
       _name.clear();
       _note.clear();
       _gif = null;
-      _superset = 0;
+      _linkPrev = false;
       _warmup = false;
       _nameError = null;
     });
@@ -5420,13 +5510,24 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
                       for (final t in kNoteTags) _chip(t, _hasTag(t), () => _toggleTag(t)),
                     ],
                   ),
-                  _section('SUPERSERIE / CIRCUITO'),
-                  const Text('Stesso numero a esercizi consecutivi: si eseguono di fila, senza riposo tra loro.',
-                      style: TextStyle(color: Colors.white38, fontSize: 11)),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 6, children: [
-                    for (var g = 0; g <= 5; g++) _chip(g == 0 ? 'No' : '$g', _superset == g, () => setState(() => _superset = g)),
-                  ]),
+                  if (_prev case final p?) ...[
+                    _section('SUPERSERIE / CIRCUITO'),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      activeThumbColor: Colors.deepPurpleAccent,
+                      value: _linkPrev,
+                      onChanged: (v) => setState(() => _linkPrev = v),
+                      title: Text('In superserie con ${p.name}',
+                          maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14)),
+                      subtitle: Text(
+                        p.supersetGroup > 0 && collegati(_dayEx, _dayEx.indexOf(p) - 1)
+                            ? 'Si aggiunge al circuito di ${p.name}: di fila, senza riposo tra un esercizio e l\'altro.'
+                            : 'Di fila, senza riposo tra i due. È lo stesso «Collega» che trovi tra gli esercizi della scheda.',
+                        style: const TextStyle(color: Colors.white38, fontSize: 11),
+                      ),
+                    ),
+                  ],
                   _section('CAMBIO ESERCIZIO'),
                   _stepRow('Pausa dopo l\'esercizio', fmtSec(_pause), _pause > 0 ? () => setState(() => _pause = scala.max(0, _pause - 30)) : null,
                       () => setState(() => _pause += 30)),
