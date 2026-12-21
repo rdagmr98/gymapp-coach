@@ -1245,6 +1245,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
         }
       }
       setState(() => clients = loaded);
+      _copiaEsterna();
     }
   }
 
@@ -1257,6 +1258,19 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
     // ponytail: 5 s di quiete, così una sessione di modifiche fa un solo commit per cliente
     _planTimer?.cancel();
     _planTimer = Timer(const Duration(seconds: 5), _syncPushPlans);
+    _copiaEsterna();
+  }
+
+  /// Copia delle schede in Android/data/com.example.app_pt/files: le altre app non la vedono, adb sì.
+  // ponytail: serve per leggere le schede dal PC senza toccare il telefono; si cancella con l'app
+  Future<void> _copiaEsterna() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      final dir = await getExternalStorageDirectory();
+      if (dir != null) {
+        await File('${dir.path}/clients_data.json').writeAsString(jsonEncode(clients.map((e) => e.toJson()).toList()));
+      }
+    } catch (_) {}
   }
 
   @override
