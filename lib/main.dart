@@ -1299,7 +1299,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
               child: Text(
                 "Nessun atleta.\nTocca + per aggiungerne uno\no importa un file .workout dall'icona in alto.",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white38),
+                style: TextStyle(color: Colors.white60),
               ),
             )
           : Column(children: [
@@ -1374,7 +1374,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
               Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text('Nessun atleta per «${_cercaCtrl.text.trim()}»',
-                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white38)),
+                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
               ),
             ])
           : ListView.builder(
@@ -1405,7 +1405,7 @@ class _PTDashboardState extends State<PTDashboard> with WidgetsBindingObserver {
                     ].join(' · '),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+                    style: const TextStyle(color: Colors.white60, fontSize: 12),
                   ),
                   trailing: PopupMenuButton<int>(
                     icon: const Icon(Icons.more_vert_rounded, color: Colors.white38),
@@ -1868,7 +1868,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                 style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
             const SizedBox(height: 2),
             const Text('×N = giorni in cui compare · verde 10-20 serie, fascia tipica a settimana',
-                style: TextStyle(color: Colors.white38, fontSize: 11)),
+                style: TextStyle(color: Colors.white60, fontSize: 11)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
@@ -1888,7 +1888,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                       Text('${e.key[0].toUpperCase()}${e.key.substring(1)} ',
                           style: const TextStyle(color: Colors.white70, fontSize: 12)),
                       Text('${e.value}', style: TextStyle(color: volumeColor(e.value), fontSize: 12, fontWeight: FontWeight.bold)),
-                      Text(' ×${groupFrequency(widget.client.routine, e.key)}', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                      Text(' ×${groupFrequency(widget.client.routine, e.key)}', style: const TextStyle(color: Colors.white60, fontSize: 11)),
                     ]),
                   ),
               ],
@@ -2014,7 +2014,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                             '${day.exercises.length} esercizi · ${sessionSets(day)} serie · ~${sessionMinutes(day)} min',
                             overflow: TextOverflow.ellipsis,
                             maxLines: 2,
-                            style: const TextStyle(color: Colors.white38, fontSize: 11),
+                            style: const TextStyle(color: Colors.white60, fontSize: 11),
                           ),
                       ],
                     ),
@@ -2155,7 +2155,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                                     ex.isCardio
                                         ? '${(ex.cardioSeconds / 60).toStringAsFixed(ex.cardioSeconds % 60 == 0 ? 0 : 1)} min a tempo'
                                         : '${ex.targetSets} serie · ${ex.repsList.join('-')} reps · ${ex.recoveryTime}s riposo',
-                                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                    style: const TextStyle(color: Colors.white60, fontSize: 11),
                                   ),
                                   if (ex.notePT.isNotEmpty) ...[
                                     const SizedBox(height: 2),
@@ -2496,7 +2496,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                 const Text(
                   'Carica una scheda pre-impostata come punto di partenza. '
                   'Puoi modificarla dopo il caricamento.',
-                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: Colors.white60, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 chips([(0, 'Principiante'), (1, 'Intermedio'), (2, 'Avanzato')], fLv, (v) => fLv = v),
@@ -2508,7 +2508,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                       ? const Center(
                           child: Text(
                             'Nessuna scheda con questi filtri',
-                            style: TextStyle(color: Colors.white38),
+                            style: TextStyle(color: Colors.white60),
                           ),
                         )
                       : ListView(
@@ -2549,7 +2549,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                                   ].join('\n'),
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                                  style: const TextStyle(color: Colors.white60, fontSize: 12),
                                 ),
                                 trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.white24),
                                 onTap: () {
@@ -2611,7 +2611,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
               Text(
                 'Verranno aggiunte ${days.length} sessioni alla scheda. '
                 'Le sessioni esistenti verranno mantenute.',
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
               ),
             ],
           ),
@@ -2621,7 +2621,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
             onPressed: () => Navigator.pop(c),
             child: const Text(
               'ANNULLA',
-              style: TextStyle(color: Colors.white38),
+              style: TextStyle(color: Colors.white60),
             ),
           ),
           ElevatedButton(
@@ -3835,7 +3835,7 @@ Widget _deltaBadge(ExerciseProgress p, {double fontSize = 13}) {
       'Una sola sessione',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: Colors.white38, fontSize: fontSize),
+      style: TextStyle(color: Colors.white60, fontSize: fontSize),
     );
   }
   final color = _trendColor(p.trend);
@@ -4113,7 +4113,7 @@ class ProgressiTab extends StatelessWidget {
               const SizedBox(height: 2),
               const Text(
                 'Dal miglioramento più grande · 1RM stimato rispetto alla prima sessione',
-                style: TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: Colors.white60, fontSize: 12),
               ),
               const SizedBox(height: 10),
               if (exercises.isEmpty)
@@ -4283,7 +4283,7 @@ class _SummaryCard extends StatelessWidget {
               s.single == 1
                   ? '1 esercizio con una sola sessione (senza confronto)'
                   : '${s.single} esercizi con una sola sessione (senza confronto)',
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: const TextStyle(color: Colors.white60, fontSize: 11),
             ),
           ],
         ],
@@ -4386,7 +4386,7 @@ class _AssessmentCard extends StatelessWidget {
           Row(
             children: [
               Text('$score', style: TextStyle(color: color, fontSize: 34, fontWeight: FontWeight.w900)),
-              const Text('/100', style: TextStyle(color: Colors.white38, fontSize: 14)),
+              const Text('/100', style: TextStyle(color: Colors.white60, fontSize: 14)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -4532,7 +4532,7 @@ class _ExerciseProgressCard extends StatelessWidget {
                       sub,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                      style: const TextStyle(color: Colors.white60, fontSize: 11),
                     ),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 4, children: _setChips(last.best, p.bodyweight)),
@@ -4623,7 +4623,7 @@ class ExerciseProgressPage extends StatelessWidget {
                             'Record: ${val(p.record)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white38, fontSize: 12),
+                            style: const TextStyle(color: Colors.white60, fontSize: 12),
                           ),
                         ],
                       ),
@@ -4819,7 +4819,7 @@ class _GifPickerSheetState extends State<_GifPickerSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               '${_results.length} risultati',
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+              style: const TextStyle(color: Colors.white60, fontSize: 12),
             ),
           ),
           const SizedBox(height: 4),
@@ -5218,10 +5218,10 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
                 style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               if (info.secondaryMuscles.isNotEmpty)
-                Text(info.secondaryMuscles, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                Text(info.secondaryMuscles, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 11)),
             ] else
               const Text('Esercizio fuori catalogo: tocca l\'immagine per sceglierne l\'animazione',
-                  style: TextStyle(color: Colors.white38, fontSize: 11)),
+                  style: TextStyle(color: Colors.white60, fontSize: 11)),
             Wrap(
               spacing: 4,
               children: [
@@ -5301,7 +5301,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
                   SizedBox(
                     width: 44,
                     child: Text(s.date == null ? '—' : '${s.date!.day}/${s.date!.month}',
-                        style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                        style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   ),
                   Expanded(
                     child: Text(s.sets.map(fmtSet).join('   ') + (h.bodyweight ? ' reps' : ''),
@@ -5338,7 +5338,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
             width: 54,
             child: Column(
               children: [
-                Text('S${i + 1}', style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                Text('S${i + 1}', style: const TextStyle(color: Colors.white60, fontSize: 10)),
                 TextField(
                   controller: _reps[i],
                   focusNode: _repsFocus[i],
@@ -5538,7 +5538,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
                         p.supersetGroup > 0 && collegati(_dayEx, _dayEx.indexOf(p) - 1)
                             ? 'Si aggiunge al circuito di ${p.name}: di fila, senza riposo tra un esercizio e l\'altro.'
                             : 'Di fila, senza riposo tra i due. È lo stesso «Collega» che trovi tra gli esercizi della scheda.',
-                        style: const TextStyle(color: Colors.white38, fontSize: 11),
+                        style: const TextStyle(color: Colors.white60, fontSize: 11),
                       ),
                     ),
                   ],

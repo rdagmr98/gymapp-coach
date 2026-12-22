@@ -1169,6 +1169,72 @@ final List<ExerciseInfo> kAllExercises = () {
   ];
 }();
 
+/// Muscolo principale ridotto a una chiave, dalle diciture diverse dei due cataloghi.
+/// null = niente alternative sensate (mobilità, cardio, collo, corpo intero).
+String? muscleKey(String muscle) {
+  final m = muscle.split(',').first.toLowerCase();
+  if (RegExp('mobilit|cardio|collo').hasMatch(m)) return null;
+  const keys = {
+    'femorali': 'femoral|ischiocrur', // prima di bicipiti: «bicipite femorale»
+    'petto': 'pettoral|petto',
+    'dorso': 'dorsal|dorso|romboid',
+    'tricipiti': 'tricip',
+    'bicipiti': 'bicip|brachial|brachioradial',
+    'spalla posteriore': r'deltoid\w*.*posterior',
+    'spalla laterale': r'^(?!.*anterior).*deltoid\w*.*(lateral|medi)',
+    'spalla': 'deltoid|spall',
+    'quadricipiti': 'quadricip',
+    'gluteo medio': r'glute\w* (medio|minore)',
+    'glutei': 'glute',
+    'polpacci': 'gastrocnem|soleo|polpacc',
+    'addome': 'addom|core',
+    'obliqui': 'obliqu',
+    'trapezio': 'trapez',
+    'lombari': 'erettor|lombar',
+    'adduttori': 'adduttor',
+    'avambraccio': 'avambracc',
+  };
+  for (final MapEntry(:key, :value) in keys.entries) {
+    if (RegExp(value).hasMatch(m)) return key;
+  }
+  return null;
+}
+
+/// Alternative a [x]: stesso muscolo principale, prima chi coinvolge gli stessi altri muscoli
+/// (una panca richiama altre spinte, non le croci), a parità le voci italiane.
+List<ExerciseInfo> similarExercises(ExerciseInfo x, {Set<String> exclude = const {}, int limit = 8}) {
+  final k = muscleKey(x.primaryMuscle);
+  if (k == null) return const [];
+  Set<String> set(ExerciseInfo e) => {
+    for (final p in '${e.primaryMuscle},${e.secondaryMuscles}'.split(',')) ?muscleKey(p),
+  };
+  Set<String> words(ExerciseInfo e) => {
+    for (final w in e.nameEn.toLowerCase().split(RegExp('[^a-z]+'))) if (w.length > 2) w,
+  };
+  final mine = set(x), myWords = words(x);
+  final esplosivi = RegExp('jump|hop|throw|slam|clap|stretch|sprint|kick', caseSensitive: false);
+  final elastici = RegExp('band', caseSensitive: false);
+  double score(ExerciseInfo e) {
+    final s = set(e);
+    return s.intersection(mine).length / s.union(mine).length +
+        (kExerciseCatalog.contains(e) ? 0.25 : 0) +
+        0.2 * words(e).intersection(myWords).length -
+        (elastici.hasMatch(e.nameEn) && !elastici.hasMatch(x.nameEn) ? 0.5 : 0);
+  }
+
+  final out = [
+    for (final e in kAllExercises)
+      if (e.category != 'cardio' &&
+          !esplosivi.hasMatch(e.nameEn) &&
+          e.name != x.name && !exclude.contains(e.name) && e.gifSlug != x.gifSlug && muscleKey(e.primaryMuscle) == k)
+        (e, score(e)),
+  ]..sort((a, b) {
+      final c = b.$2.compareTo(a.$2);
+      return c != 0 ? c : a.$1.name.length.compareTo(b.$1.name.length);
+    });
+  return [for (final e in out.take(limit)) e.$1];
+}
+
 /// Cerca in [pool] (default [kAllExercises]), risultati per pertinenza:
 /// nome esatto, nome che inizia con la query, voci italiane, riscontro più
 /// diretto, nome più corto.
