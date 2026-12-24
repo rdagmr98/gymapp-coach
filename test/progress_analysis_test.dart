@@ -8,6 +8,11 @@ void main() {
     expect(exerciseSignals([100, 102, 90]), [ExSignal.drop]);
     expect(exerciseSignals([100, 110, 104, 103, 102]), [ExSignal.decline]);
     expect(exerciseSignals([100, 110, 108, 109, 110, 109]), [ExSignal.stall]);
+    // una ripetizione in più a parità di peso è un record, non un fermo
+    expect(exerciseSignals([100, 110, 110, 110, 110, 110.3]), [ExSignal.record]);
+    // meno peso ma molte più ripetizioni: il 1RM stimato sale, quindi non è fermo né in calo
+    expect(exerciseSignals([100, 110, 109, 102, 102, 102], [130, 140, 139, 139, 141, 145]), isEmpty);
+    expect(sessionsSinceBest([100, 110, 108, 109, 110, 109]), 4);
     expect(exerciseSignals([100, 102, 150, 104, 106]), [ExSignal.outlier]);
     expect(exerciseSignals([100, 110, 99, 111, 100, 112]), contains(ExSignal.irregular));
   });

@@ -4,30 +4,37 @@ import 'dart:math' as math;
 /// Segnali su un esercizio. record = positivo, gli altri sono da guardare.
 enum ExSignal { record, drop, decline, stall, irregular, outlier }
 
-/// [v] = valori per sessione in ordine cronologico (1RM stimato o reps max).
+/// Sessioni passate dall'ultimo record; basta migliorare in uno dei due valori: [v] premia il peso,
+/// [est] (1RM stimato) anche le ripetizioni in più con un peso minore.
+int sessionsSinceBest(List<double> v, [List<double>? est]) {
+  int since(List<double> l) {
+    var b = 0;
+    for (var i = 1; i < l.length; i++) {
+      if (l[i] > l[b] + 1e-6) b = i;
+    }
+    return l.length - 1 - b;
+  }
+
+  return est == null ? since(v) : math.min(since(v), since(est));
+}
+
+/// [v] = valori per sessione in ordine cronologico, [est] = seconda misura delle stesse sessioni:
+/// un calo o un fermo vale solo se risulta in entrambe.
 /// ponytail: soglie fisse (10% calo, 5% regressione, 4 sessioni ferme), da tarare sui dati reali.
-List<ExSignal> exerciseSignals(List<double> v) {
+List<ExSignal> exerciseSignals(List<double> v, [List<double>? est]) {
   final n = v.length;
   if (n < 2) return const [];
   final out = <ExSignal>[];
-  final last = v.last, prev = v[n - 2];
-  final bestBefore = v.sublist(0, n - 1).reduce(math.max);
-  if (last > bestBefore * 1.005) out.add(ExSignal.record);
-  if (prev > 0 && last < prev * 0.9) out.add(ExSignal.drop);
+  bool both(bool Function(List<double>) f) => f(v) && (est == null || f(est));
+  // record: qualunque miglioramento, anche una sola ripetizione a parità di peso
+  if (v.last > v.sublist(0, n - 1).reduce(math.max) + 1e-6) out.add(ExSignal.record);
+  if (both((l) => l.last < l[n - 2] * 0.9)) out.add(ExSignal.drop);
   // regressione: il meglio delle ultime 3 sotto il meglio di prima
-  var declining = false;
-  if (n >= 4) {
-    final recent = v.sublist(n - 3).reduce(math.max);
-    final older = v.sublist(0, n - 3).reduce(math.max);
-    declining = recent < older * 0.95;
-    if (declining) out.add(ExSignal.decline);
-  }
-  // fermo: 4 sessioni senza superare il record precedente
-  if (!declining && n >= 6) {
-    final recent = v.sublist(n - 4).reduce(math.max);
-    final older = v.sublist(0, n - 4).reduce(math.max);
-    if (recent <= older * 1.005) out.add(ExSignal.stall);
-  }
+  final declining = n >= 4 &&
+      both((l) => l.sublist(n - 3).reduce(math.max) < l.sublist(0, n - 3).reduce(math.max) * 0.95);
+  if (declining) out.add(ExSignal.decline);
+  // fermo: 4 sessioni di fila senza un record
+  if (!declining && n >= 6 && sessionsSinceBest(v, est) >= 4) out.add(ExSignal.stall);
   // valore anomalo: una sessione lontana >25% da due vicine coerenti (spesso un peso scritto male)
   for (var i = 1; i < n - 1; i++) {
     final a = v[i - 1], b = v[i + 1];
