@@ -49,34 +49,18 @@ class ExerciseInfo {
           .replaceAll('(', '')
           .replaceAll(')', '')
           .replaceAll(' ', '_');
-
-  /// Controlla se questo esercizio corrisponde a un nome (inclusi alias)
-  bool matchesName(String query) {
-    final q = normalizeExerciseLookup(query);
-    if (normalizeExerciseLookup(name) == q) return true;
-    if (normalizeExerciseLookup(nameEn) == q) return true;
-    if (normalizeExerciseLookup(gifSlug) == q) return true;
-    return aliases.any((a) => normalizeExerciseLookup(a) == q);
-  }
 }
+
+final RegExp _nonAlfanumerici = RegExp(r'[^a-z0-9 ]+'), _spazi = RegExp(r'\s+');
 
 String normalizeExerciseLookup(String value) => value
     .trim()
     .toLowerCase()
     .replaceAll('_', ' ')
     .replaceAll('-', ' ')
-    .replaceAll(RegExp(r'[^a-z0-9 ]+'), ' ')
-    .replaceAll(RegExp(r'\s+'), ' ')
+    .replaceAll(_nonAlfanumerici, ' ')
+    .replaceAll(_spazi, ' ')
     .trim();
-
-/// Cerca nel catalogo per nome esatto o alias (case-insensitive)
-ExerciseInfo? findExercise(String name) {
-  final q = normalizeExerciseLookup(name);
-  for (final e in kExerciseCatalog) {
-    if (e.matchesName(q)) return e;
-  }
-  return null;
-}
 
 final RegExp _kOtherEquipmentKeywords = RegExp(
   r'\b(cable|machine|kettlebell|band|smith|ez[ -]?bar|trap bar|hex bar|plate|medicine ball|stability ball|swiss ball|bosu|trx|suspension|sled|landmine|leverage|weighted|pulley)\b',

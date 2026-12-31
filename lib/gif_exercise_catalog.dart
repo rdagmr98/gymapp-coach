@@ -4,7 +4,7 @@
 import 'exercise_catalog.dart';
 
 /// Catalogo esercizi completo dal database GIF (1213 esercizi)
-/// Usa findAnyExercise() invece di findExercise() per cercare in entrambi i cataloghi.
+/// Si cerca con findAnyExercise().
 const List<ExerciseInfo> kGifCatalog = [
   ExerciseInfo(
     name: '1 2 Stick Drill',
@@ -15183,66 +15183,28 @@ const List<ExerciseInfo> kGifCatalog = [
   ),
 ];
 
-/// Cerca in kGifCatalog per nome esatto o parziale.
-ExerciseInfo? findInGifCatalog(String query) {
-  final q = normalizeExerciseLookup(query);
-  // Exact match canonico: nome, nome EN, slug GIF
-  for (final e in kGifCatalog) {
-    if (normalizeExerciseLookup(e.name) == q ||
-        normalizeExerciseLookup(e.nameEn) == q ||
-        normalizeExerciseLookup(e.gifSlug) == q) {
-      return e;
-    }
+// Indici per chiave normalizzata, costruiti una volta: la scansione dei 1.275 esercizi costava decine di ms per nome
+// a ogni ridisegno. Vince sempre la prima voce, nello stesso ordine della vecchia ricerca.
+final Map<String, ExerciseInfo> _bySlug = () {
+  final m = <String, ExerciseInfo>{};
+  for (final e in kGifCatalog.followedBy(kExerciseCatalog)) {
+    m.putIfAbsent(normalizeExerciseLookup(e.gifSlug), () => e);
   }
-  // Partial match (ogni parola del query presente nel nome)
-  final words = q.split(' ').where((w) => w.length > 2).toList();
-  if (words.isNotEmpty) {
-    for (final e in kGifCatalog) {
-      final candidates = <String>[
-        normalizeExerciseLookup(e.name),
-        normalizeExerciseLookup(e.nameEn),
-        normalizeExerciseLookup(e.gifSlug),
-      ];
-      if (candidates.any((candidate) => words.every(candidate.contains))) {
-        return e;
-      }
-    }
-  }
-  return null;
-}
+  return m;
+}();
 
-ExerciseInfo? findInGifCatalogExact(String query) {
-  final q = normalizeExerciseLookup(query);
-  for (final e in kGifCatalog) {
-    if (normalizeExerciseLookup(e.name) == q ||
-        normalizeExerciseLookup(e.nameEn) == q ||
-        normalizeExerciseLookup(e.gifSlug) == q) {
-      return e;
+final Map<String, ExerciseInfo> _byAnyName = () {
+  final m = Map.of(_bySlug);
+  for (final e in kGifCatalog.followedBy(kExerciseCatalog)) {
+    for (final n in [e.name, e.nameEn, ...e.aliases]) {
+      m.putIfAbsent(normalizeExerciseLookup(n), () => e);
     }
   }
-  return null;
-}
+  return m;
+}();
 
 /// Cerca un ExerciseInfo tramite il suo gifFilename (slug, es. 'barbell-curl').
-/// Utile quando il PT ha assegnato una GIF custom a un esercizio non in catalogo.
-ExerciseInfo? findByGifSlug(String slug) {
-  final s = normalizeExerciseLookup(slug);
-  for (final e in kGifCatalog) {
-    if (normalizeExerciseLookup(e.gifSlug) == s) return e;
-  }
-  for (final e in kExerciseCatalog) {
-    if (normalizeExerciseLookup(e.gifSlug) == s) return e;
-  }
-  return null;
-}
+ExerciseInfo? findByGifSlug(String slug) => _bySlug[normalizeExerciseLookup(slug)];
 
-/// Risoluzione canonica: prima slug/nome GIF, poi catalogo locale per nome/alias esatti.
-ExerciseInfo? findAnyExercise(String name) {
-  return findByGifSlug(name) ??
-      findInGifCatalogExact(name) ??
-      findExercise(name);
-}
-
-/// Lista di tutti i GIF disponibili (slug senza .gif), ordinati alfabeticamente.
-/// Usata dal GIF picker nel PT app.
-List<String> get allGifSlugs => kGifCatalog.map((e) => e.gifFilename!).toList();
+/// Risoluzione canonica: prima slug GIF, poi nome/alias esatti (catalogo GIF, poi locale).
+ExerciseInfo? findAnyExercise(String name) => _byAnyName[normalizeExerciseLookup(name)];

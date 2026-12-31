@@ -176,25 +176,19 @@ ExerciseInfo? resolveTemplateExerciseInfo(String rawName) {
   final cleaned = rawName.trim();
   final direct = findAnyExercise(cleaned);
   if (direct != null) return direct;
+  if (!cleaned.contains('/')) return null;
   for (final part in cleaned.split('/')) {
-    final normalizedPart = part.trim();
-    final info = findAnyExercise(normalizedPart);
+    final info = findAnyExercise(part.trim());
     if (info != null) return info;
-  }
-  final normalized = normalizeExerciseLookup(cleaned);
-  for (final ex in [...kGifCatalog, ...kExerciseCatalog]) {
-    final candidates = <String>{ex.name, ex.nameEn, ...ex.aliases, ex.gifSlug};
-    for (final candidate in candidates) {
-      if (normalizeExerciseLookup(candidate) == normalized) {
-        return ex;
-      }
-    }
   }
   return null;
 }
 
 // --- MODELLI DATI ---
 const String kExerciseAnimationExtension = 'webp';
+
+/// Schede e clienti salvano il nome .png: i file sono webp.
+String muscleAssetPath(String file) => 'assets/muscle/${file.replaceAll('.png', '.webp')}';
 
 String exerciseAnimationAssetPath(String slug) =>
     'assets/gif/$slug.$kExerciseAnimationExtension';
@@ -1608,30 +1602,6 @@ class _ClientDetailViewState extends State<ClientDetailView>
     );
   }
 
-  // [label da mostrare, nome esatto nel catalogo]
-  final List<MapEntry<String, String>> exSuggestions = const [
-    MapEntry("Panca piana", "Panca Piana"),
-    MapEntry("Pectoral machine", "Peck Deck"),
-    MapEntry("Distensioni manubri", "Distensioni con Manubri"),
-    MapEntry("Croci ai cavi", "High Cable Crossover"),
-    MapEntry("Pulldown", "Cable Straight Arm Pulldown"),
-    MapEntry("Lat machine", "Lat Machine"),
-    MapEntry("Pulley", "Pulley Basso"),
-    MapEntry("Rematore", "Rematore con Bilanciere"),
-    MapEntry("Shoulder Press", "Lento Avanti"),
-    MapEntry("Alzate laterali", "Alzate Laterali"),
-    MapEntry("Curl", "Curl con Bilanciere"),
-    MapEntry("Curl hammer", "Curl Martello"),
-    MapEntry("Pushdown corda", "Rope Pushdown"),
-    MapEntry("Pushdown barra", "V Bar Pushdown"),
-    MapEntry("Stacchi rumeni", "Romanian Deadlift"),
-    MapEntry("Squat", "Squat con Bilanciere"),
-    MapEntry("Leg press", "Leg Press"),
-    MapEntry("Leg extension", "Leg Extension"),
-    MapEntry("Leg curl", "Leg Curl"),
-    MapEntry("Hip thrust", "Hip Thrust"),
-    MapEntry("Stacchi", "Stacchi da Terra"),
-  ];
   final List<Map<String, dynamic>> setSuggestions = [
     {"label": "4x6", "sets": 4, "reps": 6},
     {"label": "4x8", "sets": 4, "reps": 8},
@@ -2031,9 +2001,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                         border: Border.all(color: Colors.white10),
                         image: day.muscleImage != null
                             ? DecorationImage(
-                                image: AssetImage(
-                                  'assets/muscle/${day.muscleImage}',
-                                ),
+                                image: ResizeImage(AssetImage(muscleAssetPath(day.muscleImage!)), width: 256),
                                 fit: BoxFit.cover,
                               )
                             : null,
@@ -2913,7 +2881,8 @@ class _ClientDetailViewState extends State<ClientDetailView>
                           fit: StackFit.expand,
                           children: [
                             Image.asset(
-                              'assets/muscle/${img['file']}',
+                              muscleAssetPath(img['file'] as String),
+                              cacheWidth: 512,
                               fit: BoxFit.cover,
                             ),
                             // Overlay scuro + label
