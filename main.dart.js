@@ -50106,7 +50106,7 @@ case 3:return A.M(null,r)}})
 return A.N($async$wP,r)},
 L(a){var s=this,r=null
 if(s.d)return B.aiX
-return A.amM(r,A.fT(new A.aY(B.qK,A.ck(A.c([B.a7c,B.aqj,B.ax7,B.cs,A.ag("DEVICE ID: "+s.e,r,r,r,r,B.avC,r,r),B.E_,A.h2(!1,s.f,B.a86,r,r,B.oj,1,r,!1,r,r,B.atS,B.b8,B.bM),B.aqk,A.dW(A.fC(B.awv,s.gavh(),A.oz(r,r,B.v,r,r,r,r,r,r,B.o,r,r,r,r,r,r,r,r,r,r)),50,1/0)],t.p),B.K,B.hz,B.L),r),r,r),r)}}
+return A.amM(r,A.fT(new A.aY(B.qK,A.ck(A.c([B.a7c,B.aqj,B.axf,B.cs,A.ag("DEVICE ID: "+s.e,r,r,r,r,B.avC,r,r),B.E_,A.h2(!1,s.f,B.a86,r,r,B.oj,1,r,!1,r,r,B.atS,B.b8,B.bM),B.aqk,A.dW(A.fC(B.awv,s.gavh(),A.oz(r,r,B.v,r,r,r,r,r,r,B.o,r,r,r,r,r,r,r,r,r,r)),50,1/0)],t.p),B.K,B.hz,B.L),r),r,r),r)}}
 A.atI.prototype={
 $0(){var s,r=this.b
 r.d=this.c
@@ -50693,7 +50693,7 @@ for(;;)switch(s){case 0:s=1
 break
 case 1:return A.M(q,r)}})
 return A.N($async$Au,r)},
-L(a){var s,r,q,p=this,o=null,n=t.p,m=A.aN1(A.c([A.k2(o,o,o,B.a7l,o,o,p.gamV(),o,o,o,"Importa scheda (.workout)"),A.aUy(o,new A.aDY(),new A.aDZ(p),t.S)],n),o,B.axf),l=p.d.length
+L(a){var s,r,q,p=this,o=null,n=t.p,m=A.aN1(A.c([A.k2(o,o,o,B.a7l,o,o,p.gamV(),o,o,o,"Importa scheda (.workout)"),A.aUy(o,new A.aDY(),new A.aDZ(p),t.S)],n),o,B.axe),l=p.d.length
 if(l===0)n=B.HI
 else{s=p.z
 r=s.a.a.length===0?o:A.k2(o,o,o,B.mL,o,o,new A.aE_(p),o,o,o,o)
@@ -50743,7 +50743,7 @@ $1(a){return a.e0()},
 $S:94}
 A.aDT.prototype={
 $1(a){var s=null,r=this.a,q=this.b,p=t.p
-q=A.Ga(A.ck(A.c([A.ag("Con il token impostato, le schede che condividi portano il collegamento: il cliente che accetta in GymApp ti invia i progressi dopo ogni allenamento e li vedi qui senza che ti mandi file.\n\n1. Tocca \xabCrea token su GitHub\xbb: nome, permesso e scadenza sono gi\xe0 compilati.\n2. In \xabRepository access\xbb scegli \xabOnly select repositories\xbb \u2192 "+B.d.gaj(r.a.a.split("/"))+".\n3. \xabGenerate token\xbb, copialo, torna qui e tocca \xabIncolla\xbb.\n\nIl token viaggia dentro la scheda: non pubblicarla mai sulla pagina del Logbook.",s,s,s,s,B.atK,s,s),B.dc,A.aUj(B.a70,B.awS,new A.aDP(),s),B.kn,B.axk,A.h2(!1,r,B.rB,s,s,s,1,s,!1,s,s,s,B.am,B.bM),B.dc,B.axo,A.h2(!1,q,A.wM(s,s,s,s,s,s,s,s,!0,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,!0,!0,!1,s,s,s,s,s,s,s,s,A.k2(s,s,s,B.a7z,s,s,new A.aDQ(q),s,s,s,"Incolla"),s,s,s,s,s),s,s,s,1,s,!0,s,s,s,B.am,B.bM)],p),B.as,B.t,B.aM),s,B.ab,s,s,B.ap)
+q=A.Ga(A.ck(A.c([A.ag("Con il token impostato, le schede che condividi portano il collegamento: il cliente che accetta in GymApp ti invia i progressi dopo ogni allenamento e li vedi qui senza che ti mandi file.\n\n1. Tocca \xabCrea token su GitHub\xbb: nome, permesso e scadenza sono gi\xe0 compilati.\n2. In \xabRepository access\xbb scegli \xabOnly select repositories\xbb \u2192 "+B.d.gaj(r.a.a.split("/"))+".\n3. \xabGenerate token\xbb, copialo, torna qui e tocca \xabIncolla\xbb.\n\nIl token viaggia dentro la scheda: non pubblicarla mai sulla pagina del Logbook.",s,s,s,s,B.atK,s,s),B.dc,A.aUj(B.a70,B.awR,new A.aDP(),s),B.kn,B.axk,A.h2(!1,r,B.rB,s,s,s,1,s,!1,s,s,s,B.am,B.bM),B.dc,B.axo,A.h2(!1,q,A.wM(s,s,s,s,s,s,s,s,!0,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,!0,!0,!1,s,s,s,s,s,s,s,s,A.k2(s,s,s,B.a7z,s,s,new A.aDQ(q),s,s,s,"Incolla"),s,s,s,s,s),s,s,s,1,s,!0,s,s,s,B.am,B.bM)],p),B.as,B.t,B.aM),s,B.ab,s,s,B.ap)
 return A.f8(A.c([A.eQ(B.cw,s,s,new A.aDR(a),s,s),A.fC(B.oo,new A.aDS(a),s)],p),s,q,s,B.EK)},
 $S:23}
 A.aDP.prototype={
@@ -50771,7 +50771,7 @@ return null},
 $S:0}
 A.aDK.prototype={
 $1(a){var s=null,r=A.ag("I "+this.b.d.length+" atleti attuali vengono sostituiti dai "+this.a.a.length+" del backup, con schede e progressi.",s,s,s,s,s,s,s)
-return A.f8(A.c([A.eQ(B.cw,s,s,new A.aDI(a),s,s),A.fC(B.awM,new A.aDJ(a),s)],t.p),s,r,s,B.EJ)},
+return A.f8(A.c([A.eQ(B.cw,s,s,new A.aDI(a),s,s),A.fC(B.awL,new A.aDJ(a),s)],t.p),s,r,s,B.EJ)},
 $S:23}
 A.aDI.prototype={
 $0(){A.bB(this.a,!1).c3(null)
@@ -50814,7 +50814,7 @@ p=A.ck(p,B.K,B.t,B.aM)
 o=this.a
 s=o.d
 o=A.V(new A.a2(s,new A.aDz(o,this.c,a),A.a0(s).i("a2<1,f>")),t.l7)
-o.push(A.eQ(B.ax1,r,r,new A.aDA(a),r,r))
+o.push(A.eQ(B.ax0,r,r,new A.aDA(a),r,r))
 return A.f8(o,B.bK,B.awk,new A.cj(q,B.q),p)},
 $S:23}
 A.aDz.prototype={
@@ -50850,7 +50850,7 @@ $0(){return B.d.E(this.b.d,A.aNa(new A.cK(Date.now(),0,!1).k(0),null,this.c,this
 $S:0}
 A.aDg.prototype={
 $1(a){var s=null,r=A.ag(this.b.b+" esiste gi\xe0",s,s,s,s,s,s,s),q=A.ag("Sostituire la sua scheda con quella del file ("+this.a.a.length+" sessioni)? Progressi e nome restano invariati.",s,s,s,s,s,s,s)
-return A.f8(A.c([A.eQ(B.cw,s,s,new A.aDc(a),s,s),A.fC(B.awY,new A.aDd(a),s)],t.p),s,q,s,r)},
+return A.f8(A.c([A.eQ(B.cw,s,s,new A.aDc(a),s,s),A.fC(B.awX,new A.aDd(a),s)],t.p),s,q,s,r)},
 $S:23}
 A.aDc.prototype={
 $0(){A.bB(this.a,!1).c3(!1)
@@ -51143,7 +51143,7 @@ k=A.ag(m[0].toUpperCase()+B.e.cf(m,1)+" ",h,h,h,h,B.ED,h,h)
 j=q.b
 if(j<10)i=B.cW
 else i=j<=20?B.cc:B.hA
-f.push(A.cp(h,A.cy(A.c([l,B.ep,k,A.ag(""+j,h,h,h,h,new A.o(!0,i,h,h,h,h,12,B.al,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h),h,h),A.ag(" \xd7"+A.ben(this.a.c.c,m),h,h,h,h,B.de,h,h)],g),B.K,B.t,B.aM,0),B.r,h,h,new A.ca(p,h,new A.dk(n,n,n,n),new A.c4(o,o,o,o),h,h,B.ah),h,h,h,h,B.LQ,h,h,h))}return A.aS0(new A.aY(B.M_,A.ck(A.c([B.awD,B.eq,B.awy,B.hZ,A.iN(f,6,6)],g),B.as,B.t,B.L),h),h,B.LH)},
+f.push(A.cp(h,A.cy(A.c([l,B.ep,k,A.ag(""+j,h,h,h,h,new A.o(!0,i,h,h,h,h,12,B.al,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h),h,h),A.ag(" \xd7"+A.ben(this.a.c.c,m),h,h,h,h,B.de,h,h)],g),B.K,B.t,B.aM,0),B.r,h,h,new A.ca(p,h,new A.dk(n,n,n,n),new A.c4(o,o,o,o),h,h,B.ah),h,h,h,h,B.LQ,h,h,h))}return A.aS0(new A.aY(B.M_,A.ck(A.c([B.awC,B.eq,B.ax1,B.hZ,A.iN(f,6,6)],g),B.as,B.t,B.L),h),h,B.LH)},
 arr(a,b){var s,r,q,p,o=this,n=null,m=A.c([],t.t)
 for(s=a.d,r=s.length,q=0;q<s.length;s.length===r||(0,A.x)(s),++q)m.push(s[q].w)
 p=B.d.hk(s,b)
@@ -51153,7 +51153,7 @@ s=o.c.ae(t.Pu).f
 s.a3o()
 s.km(A.np(new A.Gl("ANNULLA",new A.awX(o,a,b,p,m),n),n,n,n,n,B.U,n,A.ag(p.a+" rimosso",n,n,n,n,n,n,n),n,B.cG,n,n,n,n,n,n,n,n,n,n))},
 aeC(){var s=this,r=null,q=t.p
-return A.wZ(A.c([A.cy(A.c([A.de(A.aNy(B.a7K,B.awP,s.gadJ(),r),1),B.fm,A.fC(B.anE,s.gaoa(),A.oz(r,r,B.JR,r,r,r,r,r,r,B.v,r,r,r,r,r,B.lc,r,r,r,r))],q),B.K,B.t,B.L,0),s.avm(),A.aV_(!1,new A.aw0(s),s.a.c.c.length,s.gar_(),new A.aw1(s),new A.aw2(s),B.yy,!0),B.E_,A.aNy(B.a7t,B.awu,s.gafU(),A.oz(r,r,B.v,r,r,r,r,r,r,B.o,r,B.aqc,r,r,r,r,r,r,r,r))],q),r,B.M0,r,!1)},
+return A.wZ(A.c([A.cy(A.c([A.de(A.aNy(B.a7K,B.awO,s.gadJ(),r),1),B.fm,A.fC(B.anE,s.gaoa(),A.oz(r,r,B.JR,r,r,r,r,r,r,B.v,r,r,r,r,r,B.lc,r,r,r,r))],q),B.K,B.t,B.L,0),s.avm(),A.aV_(!1,new A.aw0(s),s.a.c.c.length,s.gar_(),new A.aw1(s),new A.aw2(s),B.yy,!0),B.E_,A.aNy(B.a7t,B.awu,s.gafU(),A.oz(r,r,B.v,r,r,r,r,r,r,B.o,r,B.aqc,r,r,r,r,r,r,r,r))],q),r,B.M0,r,!1)},
 S8(a,b){var s=this.a.c.c[a],r=this.c
 r.toString
 A.aMq(B.bK,new A.av4(this,a,b,s.d),B.G5,r,!0,B.CO,!0,t.z)},
@@ -51366,7 +51366,7 @@ k=A.cy(A.c([k,B.fm,i,r,B.kl,new A.xN(new A.aY(B.m1,A.hS(B.ru,m.r?B.v:B.bA,n,22),
 h=A.aV_(!1,new A.avT(m,l,b),h.length,new A.avU(m,b),new A.avV(m),new A.avW(m),B.yy,!0)
 i=A.dW(A.aUj(B.a7e,B.awl,new A.avX(m,b),A.aUl(n,n,n,n,n,n,n,n,n,B.v,n,n,B.qG,n,new A.cj(A.bJ(12),B.q),B.lc,n,n,n,n)),n,1/0)
 s=A.nt(n,n,n,n,n,n,n,n,n,n,n,n,n,n,n,n,n,B.h6,n,n,n,n,n,n,n,B.cQ)
-return A.aUZ(m.XT(A.aS0(new A.Cu(k,A.c([h,new A.aY(B.LW,i,n),B.qx,new A.aY(B.j2,A.ara(A.aUm(B.jE,A.c([A.yo(B.a7p,B.axj,new A.avY(m,l),n),A.yo(B.a7i,B.ax9,new A.avZ(m,l,b),n),A.yo(B.a73,B.aws,new A.aw_(m,l,b),n)],j),B.aiT,B.bN,0,0),new A.pM(s)),n)],j),n),new A.mR(l),B.j_),b),b,new A.mR(l))},
+return A.aUZ(m.XT(A.aS0(new A.Cu(k,A.c([h,new A.aY(B.LW,i,n),B.qx,new A.aY(B.j2,A.ara(A.aUm(B.jE,A.c([A.yo(B.a7p,B.axj,new A.avY(m,l),n),A.yo(B.a7i,B.ax8,new A.avZ(m,l,b),n),A.yo(B.a73,B.aws,new A.aw_(m,l,b),n)],j),B.aiT,B.bN,0,0),new A.pM(s)),n)],j),n),new A.mR(l),B.j_),b),b,new A.mR(l))},
 $S:199}
 A.avR.prototype={
 $0(){return this.a.af_(this.b)},
@@ -51433,7 +51433,7 @@ A.fu(!0,new A.avM(p,new A.dX(new A.c3(r,B.bv,B.ax),q),s),o,t.z)},
 $S:0}
 A.avM.prototype={
 $1(a){var s=null,r=this.b,q=A.h2(!0,r,B.a88,s,s,s,1,s,!1,s,s,B.i6,B.am,B.bM)
-return A.f8(A.c([A.eQ(B.cw,s,s,new A.avG(a),s,s),A.fC(B.ku,new A.avH(this.a,r,this.c,a),s)],t.p),B.bK,q,s,B.axc)},
+return A.f8(A.c([A.eQ(B.cw,s,s,new A.avG(a),s,s),A.fC(B.ku,new A.avH(this.a,r,this.c,a),s)],t.p),B.bK,q,s,B.axb)},
 $S:23}
 A.avG.prototype={
 $0(){A.bB(this.a,!1).c3(null)
@@ -51470,7 +51470,7 @@ A.fu(!0,new A.avJ(s,this.b,this.c),r,t.z)},
 $S:0}
 A.avJ.prototype={
 $1(a){var s=null,r=A.ag('Vuoi eliminare "'+this.b.a+'" e tutti i suoi esercizi?',s,s,s,s,B.arz,s,s)
-return A.f8(A.c([A.eQ(B.cw,s,s,new A.avE(a),s,s),A.fC(B.awA,new A.avF(this.a,this.c,a),A.oz(s,s,B.bE,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s))],t.p),B.bK,r,s,B.awI)},
+return A.f8(A.c([A.eQ(B.cw,s,s,new A.avE(a),s,s),A.fC(B.awz,new A.avF(this.a,this.c,a),A.oz(s,s,B.bE,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s))],t.p),B.bK,r,s,B.awH)},
 $S:23}
 A.avE.prototype={
 $0(){A.bB(this.a,!1).c3(null)
@@ -51521,7 +51521,7 @@ q=A.V(new A.ay(a4,new A.awH(s),r),r.i("C.E"))
 p=new A.awP(a6)
 a4=A.bu(a5,a2,t.w).w
 r=t.p
-o=A.cy(A.c([B.awz,B.aqE,A.k2(a2,a2,a2,B.a7_,a2,a2,new A.awI(a5),a2,a2,a2,a2)],r),B.K,B.t,B.L,0)
+o=A.cy(A.c([B.awy,B.aqE,A.k2(a2,a2,a2,B.a7_,a2,a2,new A.awI(a5),a2,a2,a2,a2)],r),B.K,B.t,B.L,0)
 n=t.Ot
 m=t.S
 l=p.$1$3(A.c([B.ak0,B.ak3,B.ak5],n),s.d,new A.awJ(s),m)
@@ -51604,7 +51604,7 @@ $1(a2){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d=null,c=A.bJ(16),b=this.b,a=A.ag('Cari
 for(s=["desc","info"],r=s.length,q=0;q<r;++q){p=s[q]
 o=A.bO(b.h(0,p))
 o=o==null?d:o.length!==0
-if(o===!0)a1.push(new A.aY(B.qF,A.ag(A.bH(b.h(0,p)),d,d,d,d,B.as5,d,d),d))}for(s=this.c,r=s.$ti,o=new A.bf(s,s.gD(0),r.i("bf<aP.E>")),n=t.f,m=t.z,l=t.kc,r=r.i("aP.E");o.v();){k=o.d
+if(o===!0)a1.push(new A.aY(B.qF,A.ag(A.bH(b.h(0,p)),d,d,d,d,B.as6,d,d),d))}for(s=this.c,r=s.$ti,o=new A.bf(s,s.gD(0),r.i("bf<aP.E>")),n=t.f,m=t.z,l=t.kc,r=r.i("aP.E");o.v();){k=o.d
 if(k==null)k=r.a(k)
 j=k.h(0,"dayName")
 j=A.c([new A.aY(B.LN,A.ag(A.n(j==null?"":j),d,d,d,d,B.avz,d,d),d)],a0)
@@ -51623,7 +51623,7 @@ e.N(0,f)
 j.push(A.ag(g+"\xd7"+e.bd(0,"/")+"  "+A.n(h.h(0,"name")),d,d,d,d,B.cO,d,d))}B.d.N(a1,j)}a1.push(B.dc)
 a1.push(A.ag("Verranno aggiunte "+J.bL(s.a)+" sessioni alla scheda. Le sessioni esistenti verranno mantenute.",d,d,d,d,B.dF,d,d))
 a1=A.Ga(A.ck(a1,B.as,B.t,B.aM),d,B.ab,d,d,B.ap)
-return A.f8(A.c([A.eQ(B.awj,d,d,new A.awq(a2),d,d),A.fC(B.awU,new A.awr(this.a,a2,s,b),A.oz(d,d,B.v,d,d,d,d,d,d,B.o,d,d,d,d,d,d,d,d,d,d))],a0),B.bK,a1,new A.cj(c,B.q),a)},
+return A.f8(A.c([A.eQ(B.awj,d,d,new A.awq(a2),d,d),A.fC(B.awT,new A.awr(this.a,a2,s,b),A.oz(d,d,B.v,d,d,d,d,d,d,B.o,d,d,d,d,d,d,d,d,d,d))],a0),B.bK,a1,new A.cj(c,B.q),a)},
 $S:23}
 A.awq.prototype={
 $0(){A.bB(this.a,!1).c3(null)
@@ -51635,7 +51635,7 @@ A.bB(r.b,!1).c3(q)
 s=r.a
 s.M(new A.awp(s,r.c))
 s.a.hR()
-s.c.ae(t.Pu).f.km(A.np(q,q,q,B.q5,q,B.U,q,A.ag('Template "'+A.n(r.d.h(0,"name"))+"\" caricato! Modifica gli esercizi secondo le esigenze dell'atleta.",q,q,q,q,q,q,q),q,B.Lk,q,q,q,q,q,q,q,q,q,q))},
+s.c.ae(t.Pu).f.km(A.np(q,q,q,B.q5,q,B.U,q,A.ag('Template "'+A.n(r.d.h(0,"name"))+'" caricato',q,q,q,q,q,q,q),q,B.Lk,q,q,q,q,q,q,q,q,q,q))},
 $S:0}
 A.awp.prototype={
 $0(){var s,r,q,p
@@ -51649,7 +51649,7 @@ $S:69}
 A.avb.prototype={
 $2(a,b){var s=this,r=null,q=s.a,p=A.h2(!0,r,B.a8d,r,r,r,1,r,!1,new A.av8(q),r,r,B.am,B.bM),o=B.jH.gf9(),n=s.c,m=t.p
 o=A.ck(A.c([p,B.dc,A.iN(o.hQ(o,new A.av9(n,b),t.tL).f_(0),8,8)],m),B.K,B.t,B.aM)
-return A.f8(A.c([A.fC(B.ku,new A.ava(q,s.b,n,s.d),r)],m),r,o,r,B.axe)},
+return A.f8(A.c([A.fC(B.ku,new A.ava(q,s.b,n,s.d),r)],m),r,o,r,B.axd)},
 $S:130}
 A.av8.prototype={
 $1(a){return this.a.a=a},
@@ -51686,7 +51686,7 @@ $S:69}
 A.aw9.prototype={
 $2(a,b){var s=null,r=A.bJ(16),q=B.jH.gf9(),p=this.b
 q=A.iN(q.hQ(q,new A.aw6(p,b),t.tL).f_(0),8,8)
-return A.f8(A.c([A.eQ(B.cw,s,s,new A.aw7(a),s,s),A.fC(B.ku,new A.aw8(this.a,this.c,p,a),s)],t.p),B.bK,q,new A.cj(r,B.q),B.ax0)},
+return A.f8(A.c([A.eQ(B.cw,s,s,new A.aw7(a),s,s),A.fC(B.ku,new A.aw8(this.a,this.c,p,a),s)],t.p),B.bK,q,new A.cj(r,B.q),B.ax_)},
 $S:130}
 A.aw6.prototype={
 $1(a){var s=null,r=this.a,q=a.a,p=r.n(0,q),o=p?A.a9(40,B.bi.p()>>>16&255,B.bi.p()>>>8&255,B.bi.p()&255):B.bz,n=A.bJ(20),m=A.ij(p?B.bi:B.z,1)
@@ -51723,7 +51723,7 @@ $1(a){return new A.kq(new A.awj(this.a,this.b,this.c),null)},
 $S:69}
 A.awj.prototype={
 $2(a,b){var s=null,r=A.bJ(16),q=this.a,p=A.dW(A.aNT(s,B.aqm,new A.awg(q,b),13,s,!0),s,17976931348623157e292)
-return A.f8(A.c([A.eQ(B.cw,s,s,new A.awh(a),s,s),A.fC(B.ku,new A.awi(q,this.b,this.c,a),s)],t.p),B.bK,p,new A.cj(r,B.q),B.axa)},
+return A.f8(A.c([A.eQ(B.cw,s,s,new A.awh(a),s,s),A.fC(B.ku,new A.awi(q,this.b,this.c,a),s)],t.p),B.bK,p,new A.cj(r,B.q),B.ax9)},
 $S:130}
 A.awg.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k=this,j=null
@@ -51773,7 +51773,7 @@ $0(){return this.b.a.c.c[this.c].c=this.a.a},
 $S:0}
 A.awv.prototype={
 $1(a){var s=null,r=A.bJ(16),q=this.a
-return A.f8(s,B.bK,A.ck(A.c([A.wX(!1,s,s,s,!0,s,s,s,!0,s,B.a7x,s,s,s,s,new A.awt(q,a),!1,s,s,s,s,s,B.axl,s,B.axd,s,s),B.L4,A.wX(!1,s,s,s,!0,s,s,s,!0,s,B.a7F,s,s,s,s,new A.awu(q,a),!1,s,s,s,s,s,B.ax_,s,B.awL,s,s)],t.p),B.K,B.t,B.aM),new A.cj(r,B.q),B.awi)},
+return A.f8(s,B.bK,A.ck(A.c([A.wX(!1,s,s,s,!0,s,s,s,!0,s,B.a7x,s,s,s,s,new A.awt(q,a),!1,s,s,s,s,s,B.axl,s,B.axc,s,s),B.L4,A.wX(!1,s,s,s,!0,s,s,s,!0,s,B.a7F,s,s,s,s,new A.awu(q,a),!1,s,s,s,s,s,B.awZ,s,B.awK,s,s)],t.p),B.K,B.t,B.aM),new A.cj(r,B.q),B.awi)},
 $S:23}
 A.awt.prototype={
 $0(){var s=0,r=A.O(t.H),q=this
@@ -51795,7 +51795,7 @@ r.N(s,this.a.a)},
 $S:0}
 A.awB.prototype={
 $1(a){var s=null,r=A.bJ(16),q=A.vY("text/plain"),p=this.a
-return A.f8(A.c([A.eQ(B.awK,s,s,new A.awy(a),s,s),A.fC(B.EL,new A.awz(p,this.b,a),A.oz(s,s,B.v,s,s,s,s,s,s,B.o,s,s,s,s,s,s,s,s,s,s))],t.p),B.bK,new A.wy(q,new A.awA(p),s,t.zQ),new A.cj(r,B.q),B.aww)},
+return A.f8(A.c([A.eQ(B.awJ,s,s,new A.awy(a),s,s),A.fC(B.EL,new A.awz(p,this.b,a),A.oz(s,s,B.v,s,s,s,s,s,s,B.o,s,s,s,s,s,s,s,s,s,s))],t.p),B.bK,new A.wy(q,new A.awA(p),s,t.zQ),new A.cj(r,B.q),B.aww)},
 $S:23}
 A.awA.prototype={
 $2(a,b){var s,r,q,p=null,o=b.b,n=o==null?p:o.a
@@ -51870,7 +51870,7 @@ B.d.N(o,new A.a2(d,new A.avv(f,q,b),A.a0(d).i("a2<1,f>")))
 n=k.d
 m=k.e
 l=k.f
-p=A.c([s,r,B.cs,B.axb,B.dE,A.Ga(A.cy(o,B.K,B.t,B.L,0),j,B.ab,j,j,B.aj),B.cs,B.awE,B.dE,A.Ga(A.cy(A.c([q.ws("Corpo libero",new A.avw(f,b),f.a==="corpo_libero"),q.ws("Manubri",new A.avx(f,b),f.a==="manubri"),q.ws("Bilanciere",new A.avy(f,b),f.a==="bilanciere")],p),B.K,B.t,B.L,0),j,B.ab,j,j,B.aj),B.cs,A.de(A.aNT(j,B.Hf,new A.avz(i,n,m,b,l,k.r,k.w),J.bL(g),j,!1),1)],p)
+p=A.c([s,r,B.cs,B.axa,B.dE,A.Ga(A.cy(o,B.K,B.t,B.L,0),j,B.ab,j,j,B.aj),B.cs,B.awD,B.dE,A.Ga(A.cy(A.c([q.ws("Corpo libero",new A.avw(f,b),f.a==="corpo_libero"),q.ws("Manubri",new A.avx(f,b),f.a==="manubri"),q.ws("Bilanciere",new A.avy(f,b),f.a==="bilanciere")],p),B.K,B.t,B.L,0),j,B.ab,j,j,B.aj),B.cs,A.de(A.aNT(j,B.Hf,new A.avz(i,n,m,b,l,k.r,k.w),J.bL(g),j,!1),1)],p)
 if(m!=null&&n.length!==0){i=A.oz(j,j,B.v,j,j,j,j,j,j,B.o,j,j,j,j,j,j,j,j,j,j)
 p.push(A.u0(!0,new A.aY(B.j_,A.dW(A.fC(A.ag("Aggiungi "+n.length,j,j,j,j,B.av2,j,j),new A.avr(l,m,n),i),j,1/0),j),!0,B.ac,!0,!1))}return A.cp(j,A.ck(p,B.as,B.t,B.L),B.r,j,j,j,j,e.a.b*0.85,j,j,B.M2,j,j,j)},
 $S:500}
@@ -52110,13 +52110,13 @@ A.aks.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k,j,i=this,h=null,g=b.b,f=Math.max(12,(g-1100)/2),e=g-2*f,d=e>=640?Math.floor((e-12)/2):e
 g=i.a
 s=t.p
-r=A.c([A.aNy(B.a7E,B.awG,g.e,A.oz(h,h,B.v,h,h,h,h,h,h,B.o,h,h,h,h,h,h,h,h,h,h)),B.kn],s)
+r=A.c([A.aNy(B.a7E,B.awF,g.e,A.oz(h,h,B.v,h,h,h,h,h,h,B.o,h,h,h,h,h,h,h,h,h,h)),B.kn],s)
 if(J.fv(g.c))r.push(B.aiZ)
 else{g=i.b
 q=i.c
 p=i.d
 o=i.e
-g=A.c([new A.a2E(g,q,e>=600,h),B.dc,new A.Wc(p,g,o,q,h),B.E0,B.awR,B.eq,B.awF,B.cs],s)
+g=A.c([new A.a2E(g,q,e>=600,h),B.dc,new A.Wc(p,g,o,q,h),B.E0,B.awQ,B.eq,B.awE,B.cs],s)
 if(p.length===0)g.push(B.aj0)
 else{s=A.c([],s)
 for(n=p.length,m=0;m<p.length;p.length===n||(0,A.x)(p),++m){l=p[m]
@@ -52178,7 +52178,7 @@ a4=A.bJ(16)
 p=t.p
 a6=A.c([B.anC,B.dc,A.cy(A.c([A.ag(""+a8,a1,a1,a1,a1,A.d8(a1,a1,r,a1,a1,a1,a1,a1,a1,a1,a1,34,a1,a1,B.ji,a1,a1,!0,a1,a1,a1,a1,a1,a1,a1,a1),a1,a1),B.awr,B.oc,A.de(A.ck(A.c([A.ag(s.a,a1,a1,a1,a1,A.d8(a1,a1,r,a1,a1,a1,a1,a1,a1,a1,a1,17,a1,a1,B.mI,a1,a1,!0,a1,a1,a1,a1,a1,a1,a1,a1),a1,a1),A.ag(""+a3+" di "+a5+" esercizi in crescita \xb7 "+A.lW(a6/4,1)+" allenamenti a settimana",a1,a1,a1,a1,B.cO,a1,a1)],p),B.as,B.t,B.L),1)],p),B.K,B.t,B.L,0),B.hZ,A.me(A.bJ(4),new A.DE(6,a8/100,B.bz,r,a1,a1,a1,a1))],p)
 if(q>=10)B.d.N(a6,A.c([B.cs,A.ag("Nessun allenamento da "+q+" giorni",a1,a1,a1,a1,B.au1,a1,a1)],p))
-if(n.length!==0)B.d.N(a6,A.c([B.cs,A.ag("Record nell'ultima sessione: "+B.d.bd(n,", "),a1,a1,a1,a1,B.asB,a1,a1)],p))
+if(n.length!==0)B.d.N(a6,A.c([B.cs,A.ag("Record nell'ultima sessione: "+B.d.bd(n,", "),a1,a1,a1,a1,B.asC,a1,a1)],p))
 a6.push(B.yK)
 a3=o.length
 a6.push(A.ag(a3===0?"Nessun esercizio da segnalare":"DA GUARDARE ("+a3+")",a1,a1,a1,a1,B.asQ,a1,a1))
@@ -52259,7 +52259,7 @@ b=A.de(A.aVB(A.dO(s,d,d,d,d,d,d,d,d,B.av1,b),1,B.a_,d,d),1)
 s=a0.b
 r=a.d
 q=t.p
-r=A.cy(A.c([B.a7A,B.ep,b,B.km,A.ag(s?a2.$1(r):"1RM "+A.n(a2.$1(r)),d,d,d,d,B.asu,d,d)],q),B.K,B.t,B.L,0)
+r=A.cy(A.c([B.a7A,B.ep,b,B.km,A.ag(s?a2.$1(r):"1RM "+A.n(a2.$1(r)),d,d,d,d,B.asv,d,d)],q),B.K,B.t,B.L,0)
 b=A.c([],q)
 for(p=a.c,o=J.aR(p),n=a.e,m=t.l7,l=0;l<o.gD(p);l=k){k=l+1
 j=A.c([new A.cM(30,d,A.ag("S"+k,d,d,d,d,B.auh,d,d),d)],q)
@@ -52513,12 +52513,12 @@ aok(){return A.wU(new A.ayL(this))},
 ahD(a){var s,r,q=this,p=null,o=t.p,n=A.oQ(!1,A.bJ(12),!0,A.jt(B.c6,A.c([A.me(A.bJ(12),A.a5E(q.gkz().a.a,q.gvZ(),76)),B.ajT],o),B.U,B.ct,p),p,!0,p,p,p,p,p,p,p,p,p,new A.ayu(q),p,p,p,p,p,p,p),m=A.c([],o)
 if(a!=null){s=a.e
 r=a.c
-s=A.c([A.ag(B.e.bp(s.toLowerCase(),r)?s:r[0].toUpperCase()+B.e.cf(r,1)+" \xb7 "+s,2,B.a_,p,p,B.asp,p,p)],o)
+s=A.c([A.ag(B.e.bp(s.toLowerCase(),r)?s:r[0].toUpperCase()+B.e.cf(r,1)+" \xb7 "+s,2,B.a_,p,p,B.asq,p,p)],o)
 r=a.f
 if(r.length!==0)s.push(A.ag(r,1,B.a_,p,p,B.de,p,p))
-B.d.N(m,s)}else m.push(B.awJ)
-s=A.c([A.yo(B.a7j,B.awN,new A.ayv(q),A.nt(p,p,p,p,p,p,p,p,p,p,p,B.v,p,p,p,p,p,B.qM,p,p,p,p,p,p,p,B.cQ))],o)
-if(q.a.e==null)s.push(A.yo(B.a7B,B.awH,new A.ayw(q),A.nt(p,p,p,p,p,p,p,p,p,p,p,B.v,p,p,p,p,p,B.qM,p,p,p,p,p,p,p,B.cQ)))
+B.d.N(m,s)}else m.push(B.awI)
+s=A.c([A.yo(B.a7j,B.awM,new A.ayv(q),A.nt(p,p,p,p,p,p,p,p,p,p,p,B.v,p,p,p,p,p,B.qM,p,p,p,p,p,p,p,B.cQ))],o)
+if(q.a.e==null)s.push(A.yo(B.a7B,B.awG,new A.ayw(q),A.nt(p,p,p,p,p,p,p,p,p,p,p,B.v,p,p,p,p,p,B.qM,p,p,p,p,p,p,p,B.cQ)))
 m.push(A.iN(s,0,4))
 return A.cy(A.c([n,B.oc,A.de(A.ck(m,B.as,B.t,B.L),1)],o),B.as,B.t,B.L,0)},
 amO(a){var s,r,q,p,o,n,m,l,k,j,i,h,g=null,f=this.gJP(),e=a.c
@@ -52597,7 +52597,7 @@ d=a2.C_("Tra le serie",e,d,new A.azd(a2))
 e=A.c([],p)
 for(k=0;k<4;++k){c=B.a9T[k]
 b=c<60?""+c+" s":""+(c/60|0)+":"+B.e.m_(B.i.k(B.i.bw(c,60)),2,"0")
-e.push(a2.vE(b,a2.gpL()===c,new A.aze(a2,c)))}B.d.N(o,A.c([new A.aY(B.eO,n,a3),m,B.fn,g,B.cs,h,B.hZ,l,new A.aY(B.eO,f,a3),d,A.iN(e,0,6),A.aVv(a3,B.ac,!0,new A.azf(a2),B.ax4,B.awW,a2.ga_V())],p))}o.push(new A.aY(B.eO,A.ag("NOTE PER L'ATLETA",a3,a3,a3,a3,B.dG,a3,a3),a3))
+e.push(a2.vE(b,a2.gpL()===c,new A.aze(a2,c)))}B.d.N(o,A.c([new A.aY(B.eO,n,a3),m,B.fn,g,B.cs,h,B.hZ,l,new A.aY(B.eO,f,a3),d,A.iN(e,0,6),A.aVv(a3,B.ac,!0,new A.azf(a2),B.ax4,B.awV,a2.ga_V())],p))}o.push(new A.aY(B.eO,A.ag("NOTE PER L'ATLETA",a3,a3,a3,a3,B.dG,a3,a3),a3))
 n=a2.gpJ()
 m=A.a9(12,B.k.p()>>>16&255,B.k.p()>>>8&255,B.k.p()&255)
 o.push(A.h2(!1,n,A.wM(a3,new A.ff(4,A.bJ(12),B.q),a3,a3,a3,a3,a3,a3,!0,a3,a3,a3,a3,a3,a3,m,!0,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,"es. Focus sulla fase eccentrica",a3,a3,a3,a3,a3,!0,a3,a3,a3,!0,!0,!1,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3),a3,a3,a3,3,1,!1,new A.azg(a2),a3,a3,B.am,B.Eo))
@@ -52619,12 +52619,12 @@ m=a2.gt2()>0?new A.azk(a2):a3
 o.push(a2.C_("Pausa dopo l'esercizio",n,m,new A.azl(a2)))
 o=A.de(A.wZ(o,B.nL,B.M8,a3,!1),1)
 a9=A.bu(b4,B.F9,a9).w
-m=A.c([A.ag(b1,a3,a3,a3,a3,B.asm,a3,a3)],p)
+m=A.c([A.ag(b1,a3,a3,a3,a3,B.asn,a3,a3)],p)
 if(a8!=null)m.push(A.ag(a8,a3,a3,a3,a3,B.atF,B.b8,a3))
 m.push(B.hZ)
 n=A.c([],p)
-if(a2.a.e==null)B.d.N(n,A.c([A.de(new A.El(!1,new A.azm(a2),a3,a3,a3,A.aUl(a3,a3,a3,a3,a3,a3,a3,a3,a3,B.v,a3,a3,B.lZ,a3,a3,B.lc,a3,a3,a3,a3),a3,a3,!1,a3,!0,a3,B.awB,a3),1),B.fm],p))
-n.push(A.de(new A.PK(a2.garK(),a3,a3,a3,A.b4v(B.v,B.o,B.lZ,a3),B.r,a3,!1,a3,!0,a3,B.awC,a3),1))
+if(a2.a.e==null)B.d.N(n,A.c([A.de(new A.El(!1,new A.azm(a2),a3,a3,a3,A.aUl(a3,a3,a3,a3,a3,a3,a3,a3,a3,B.v,a3,a3,B.lZ,a3,a3,B.lc,a3,a3,a3,a3),a3,a3,!1,a3,!0,a3,B.awA,a3),1),B.fm],p))
+n.push(A.de(new A.PK(a2.garK(),a3,a3,a3,A.b4v(B.v,B.o,B.lZ,a3),B.r,a3,!1,a3,!0,a3,B.awB,a3),1))
 m.push(A.cy(n,B.K,B.t,B.L,0))
 return new A.aY(new A.a4(0,0,0,s.f.d),A.aT8(B.a5,A.ck(A.c([r,new A.aY(B.M9,q,a3),o,A.cp(a3,A.ck(m,B.K,B.t,B.L),B.r,a3,a3,B.G6,a3,a3,a3,a3,new A.a4(16,10,16,12+a9.w.d),a3,a3,a3)],p),B.K,B.t,B.L),0.94),a3)}}
 A.ayM.prototype={
@@ -57232,7 +57232,7 @@ a.h7(B.aiA,B.aii,m)
 s.restore()},
 eB(a){return!a.b.j(0,this.b)}}
 A.BI.prototype={
-gavH(){var s=B.as7.c_(this.b)
+gavH(){var s=B.as8.c_(this.b)
 return s},
 cU(a){var s,r=this,q=r.a,p=q.a,o=p instanceof A.cJ?p.cU(a):p,n=q.b
 if(n instanceof A.cJ)n=n.cU(a)
@@ -111819,15 +111819,15 @@ B.HH=new A.Bc(null,null,null,null,null,null)
 B.cW=new A.p(0.6,1,1,1,B.h)
 B.kt=new A.o(!0,B.cW,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.b8=new A.ns(2,"center")
-B.awV=new A.aJ("Nessun atleta.\nTocca + per aggiungerne uno\no importa un file .workout dall'icona in alto.",null,B.kt,B.b8,null,null,null,null,null,null)
-B.HI=new A.fS(B.a5,null,null,B.awV,null)
+B.awU=new A.aJ("Nessun atleta.\nTocca + per aggiungerne uno\no importa un file .workout dall'icona in alto.",null,B.kt,B.b8,null,null,null,null,null,null)
+B.HI=new A.fS(B.a5,null,null,B.awU,null)
 B.axi=new A.aJ("Nessuna scheda con questi filtri",null,B.kt,null,null,null,null,null,null,null)
 B.HJ=new A.fS(B.a5,null,null,B.axi,null)
 B.m0=new A.a4(16,16,16,16)
 B.bA=new A.p(0.5411764705882353,1,1,1,B.h)
 B.ol=new A.o(!0,B.bA,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.awO=new A.aJ("Serve almeno una seconda sessione per vedere l'andamento.",null,B.ol,B.b8,null,null,null,null,null,null)
-B.aiY=new A.aY(B.m0,B.awO,null)
+B.awN=new A.aJ("Serve almeno una seconda sessione per vedere l'andamento.",null,B.ol,B.b8,null,null,null,null,null,null)
+B.aiY=new A.aY(B.m0,B.awN,null)
 B.HK=new A.fS(B.a5,null,null,B.aiY,null)
 B.a6G=new A.aW(63705,"MaterialIcons",!1)
 B.a7J=new A.bF(B.a6G,20,B.cE,null,null)
@@ -112287,8 +112287,8 @@ B.qT=new A.rs(!1,!1,!1,!1)
 B.qU=new A.rs(!1,!1,!1,!0)
 B.eW=new A.Q0(0,"tight")
 B.om=new A.o(!0,null,null,null,null,null,14,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.ax8=new A.aJ("Ripetizioni per serie",null,B.om,null,null,null,null,null,null,null)
-B.a5D=new A.oC(1,B.eW,B.ax8,null)
+B.ax7=new A.aJ("Ripetizioni per serie",null,B.om,null,null,null,null,null,null,null)
+B.a5D=new A.oC(1,B.eW,B.ax7,null)
 B.a5E=new A.wq(null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.j6=new A.ms(!1,!1,!1,!1)
 B.j7=new A.ms(!1,!1,!1,!0)
@@ -112421,7 +112421,7 @@ B.rp=new A.aW(58332,"MaterialIcons",!1)
 B.a6e=new A.aW(58370,"MaterialIcons",!1)
 B.rq=new A.aW(58372,"MaterialIcons",!1)
 B.a6p=new A.aW(62768,"MaterialIcons",!1)
-B.a6q=new A.aW(62870,"MaterialIcons",!1)
+B.a6q=new A.aW(62878,"MaterialIcons",!1)
 B.ru=new A.aW(63203,"MaterialIcons",!1)
 B.eY=new A.aW(63335,"MaterialIcons",!1)
 B.rv=new A.aW(63471,"MaterialIcons",!1)
@@ -112764,8 +112764,8 @@ B.t4=s([B.azy,B.azD,B.azB,B.azC,B.azA,B.azz],A.as("B<nI>"))
 B.t6=s([0,21,51,121,151,191,271,321,360],t.n)
 B.a6L=new A.aW(983287,"MaterialIcons",!1)
 B.a7q=new A.bF(B.a6L,18,null,null,null)
-B.awZ=new A.aJ("Serie \xd7 reps",null,null,null,null,null,null,null,null,null)
-B.Gf=new A.m8(!1,B.a7q,B.awZ,t.Mt)
+B.awY=new A.aJ("Serie \xd7 reps",null,null,null,null,null,null,null,null,null)
+B.Gf=new A.m8(!1,B.a7q,B.awY,t.Mt)
 B.a6o=new A.aW(62538,"MaterialIcons",!1)
 B.a7s=new A.bF(B.a6o,18,null,null,null)
 B.ax2=new A.aJ("A tempo",null,null,null,null,null,null,null,null,null)
@@ -114257,8 +114257,8 @@ B.awn=new A.aJ("Rinomina",null,null,null,null,null,null,null,null,null)
 B.a8V=new A.jb(B.a7o,B.awn,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
 B.ajR=new A.ln(1,B.a8V,null,t.nE)
 B.a7d=new A.bF(B.ro,null,B.bE,null,null)
-B.arV=new A.o(!0,B.bE,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.awh=new A.aJ("Elimina",null,B.arV,null,null,null,null,null,null,null)
+B.arW=new A.o(!0,B.bE,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.awh=new A.aJ("Elimina",null,B.arW,null,null,null,null,null,null,null)
 B.a8X=new A.jb(B.a7d,B.awh,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
 B.ajQ=new A.ln(2,B.a8X,null,t.nE)
 B.ad5=s([B.ajP,B.ajR,B.ajQ],t.Zq)
@@ -114277,8 +114277,8 @@ B.a8W=new A.jb(B.a72,B.EK,null,null,null,null,null,null,null,null,!0,null,null,!
 B.ajM=new A.ln(0,B.a8W,null,t.nE)
 B.a6P=new A.aW(983333,"MaterialIcons",!1)
 B.a7a=new A.bF(B.a6P,null,null,null,null)
-B.awQ=new A.aJ("Esporta backup",null,null,null,null,null,null,null,null,null)
-B.a8S=new A.jb(B.a7a,B.awQ,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
+B.awP=new A.aJ("Esporta backup",null,null,null,null,null,null,null,null,null)
+B.a8S=new A.jb(B.a7a,B.awP,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
 B.ajO=new A.ln(1,B.a8S,null,t.nE)
 B.a6N=new A.aW(983307,"MaterialIcons",!1)
 B.a7u=new A.bF(B.a6N,null,null,null,null)
@@ -115810,8 +115810,8 @@ B.Io=new A.p(1,0.9019607843137255,0.3176470588235294,0,B.h)
 B.ah8=new A.bV([50,B.IJ,100,B.JF,200,B.Km,300,B.I3,400,B.J1,500,B.Jv,600,B.JO,700,B.IU,800,B.JN,900,B.Io],t.pl)
 B.ahn=new A.k9(B.ah8,1,1,0.596078431372549,0,B.h)
 B.aug=new A.o(!0,B.ahn,null,null,null,null,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.awT=new A.aJ("Il testo negli appunti non sembra un log valido.",null,B.aug,null,null,null,null,null,null,null)
-B.aj_=new A.aY(B.LB,B.awT,null)
+B.awS=new A.aJ("Il testo negli appunti non sembra un log valido.",null,B.aug,null,null,null,null,null,null,null)
+B.aj_=new A.aY(B.LB,B.awS,null)
 B.awx=new A.aJ("Nei log non ci sono serie con peso o ripetizioni.",null,B.ol,B.b8,null,null,null,null,null,null)
 B.aj0=new A.aY(B.qJ,B.awx,null)
 B.yL=new A.xj(null)
@@ -115962,8 +115962,8 @@ B.aau=s([B.a7w,B.km,B.axr],t.p)
 B.CU=new A.px(B.aj,B.t,B.L,B.K,null,B.bN,null,0,B.aau,null)
 B.a6D=new A.aW(63520,"MaterialIcons",!1)
 B.a7m=new A.bF(B.a6D,18,B.v,null,null)
-B.awX=new A.aJ("RIEPILOGO",null,B.ks,null,null,null,null,null,null,null)
-B.ad8=s([B.a7m,B.ep,B.awX],t.p)
+B.awW=new A.aJ("RIEPILOGO",null,B.ks,null,null,null,null,null,null,null)
+B.ad8=s([B.a7m,B.ep,B.awW],t.p)
 B.anD=new A.px(B.aj,B.t,B.L,B.K,null,B.bN,null,0,B.ad8,null)
 B.a6n=new A.aW(61792,"MaterialIcons",!1)
 B.a7g=new A.bF(B.a6n,16,null,null,null)
@@ -116351,17 +116351,17 @@ B.dd=new A.o(!0,null,null,null,null,null,null,B.al,null,null,null,null,null,null
 B.Ev=new A.o(!0,B.v,null,null,null,null,18,B.al,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.i5=new A.o(!0,B.bA,null,null,null,null,11,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.cO=new A.o(!0,B.bA,null,null,null,null,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.as5=new A.o(!0,B.a8,null,null,null,null,13,null,null,null,null,null,1.35,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.as6=new A.o(!0,B.a8,null,null,null,null,13,null,null,null,null,null,1.35,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.l=new A.um(0)
-B.as7=new A.o(!1,B.iV,null,"CupertinoSystemText",null,null,17,null,null,-0.41,null,null,null,null,null,null,null,B.l,null,null,null,null,null,null,null,null)
-B.asm=new A.o(!0,null,null,null,null,null,13,B.d1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.as8=new A.o(!1,B.iV,null,"CupertinoSystemText",null,null,17,null,null,-0.41,null,null,null,null,null,null,null,B.l,null,null,null,null,null,null,null,null)
+B.asn=new A.o(!0,null,null,null,null,null,13,B.d1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.Ex=new A.o(!0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,B.og,null,null,null,null,null,null,null,null)
-B.asp=new A.o(!0,B.v,null,null,null,null,12,B.d1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.asq=new A.o(!0,B.v,null,null,null,null,12,B.d1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.Ey=new A.o(!0,null,null,null,null,null,17,B.al,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.Ez=new A.o(!0,B.k,null,null,null,null,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.EA=new A.o(!0,B.a8,null,null,null,null,14,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.asu=new A.o(!0,B.v,null,null,null,null,12,B.al,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.asB=new A.o(!0,B.cc,null,null,null,null,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.asv=new A.o(!0,B.v,null,null,null,null,12,B.al,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.asC=new A.o(!0,B.cc,null,null,null,null,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.GD=new A.CS()
 B.aaE=s([B.GD],t.xS)
 B.asF=new A.o(!0,null,null,null,null,null,13,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,B.aaE,null,null)
@@ -116411,40 +116411,40 @@ B.aw_=new A.o(!1,null,null,null,null,null,36,B.F,null,0,null,B.C,1.22,B.S,null,n
 B.auy=new A.o(!1,null,null,null,null,null,32,B.F,null,0,null,B.C,1.25,B.S,null,null,null,null,null,null,null,"englishLike headlineLarge 2021",null,null,null,null)
 B.auO=new A.o(!1,null,null,null,null,null,28,B.F,null,0,null,B.C,1.29,B.S,null,null,null,null,null,null,null,"englishLike headlineMedium 2021",null,null,null,null)
 B.at0=new A.o(!1,null,null,null,null,null,24,B.F,null,0,null,B.C,1.33,B.S,null,null,null,null,null,null,null,"englishLike headlineSmall 2021",null,null,null,null)
-B.arY=new A.o(!1,null,null,null,null,null,22,B.F,null,0,null,B.C,1.27,B.S,null,null,null,null,null,null,null,"englishLike titleLarge 2021",null,null,null,null)
-B.asa=new A.o(!1,null,null,null,null,null,16,B.aD,null,0.15,null,B.C,1.5,B.S,null,null,null,null,null,null,null,"englishLike titleMedium 2021",null,null,null,null)
-B.asc=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"englishLike titleSmall 2021",null,null,null,null)
+B.arZ=new A.o(!1,null,null,null,null,null,22,B.F,null,0,null,B.C,1.27,B.S,null,null,null,null,null,null,null,"englishLike titleLarge 2021",null,null,null,null)
+B.asb=new A.o(!1,null,null,null,null,null,16,B.aD,null,0.15,null,B.C,1.5,B.S,null,null,null,null,null,null,null,"englishLike titleMedium 2021",null,null,null,null)
+B.asd=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"englishLike titleSmall 2021",null,null,null,null)
 B.ats=new A.o(!1,null,null,null,null,null,16,B.F,null,0.5,null,B.C,1.5,B.S,null,null,null,null,null,null,null,"englishLike bodyLarge 2021",null,null,null,null)
-B.arL=new A.o(!1,null,null,null,null,null,14,B.F,null,0.25,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"englishLike bodyMedium 2021",null,null,null,null)
+B.arM=new A.o(!1,null,null,null,null,null,14,B.F,null,0.25,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"englishLike bodyMedium 2021",null,null,null,null)
 B.atx=new A.o(!1,null,null,null,null,null,12,B.F,null,0.4,null,B.C,1.33,B.S,null,null,null,null,null,null,null,"englishLike bodySmall 2021",null,null,null,null)
 B.atb=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"englishLike labelLarge 2021",null,null,null,null)
 B.atB=new A.o(!1,null,null,null,null,null,12,B.aD,null,0.5,null,B.C,1.33,B.S,null,null,null,null,null,null,null,"englishLike labelMedium 2021",null,null,null,null)
 B.atD=new A.o(!1,null,null,null,null,null,11,B.aD,null,0.5,null,B.C,1.45,B.S,null,null,null,null,null,null,null,"englishLike labelSmall 2021",null,null,null,null)
-B.aw1=new A.ex(B.av0,B.at1,B.aw_,B.auy,B.auO,B.at0,B.arY,B.asa,B.asc,B.ats,B.arL,B.atx,B.atb,B.atB,B.atD)
-B.arO=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino displayLarge",null,null,null,null)
+B.aw1=new A.ex(B.av0,B.at1,B.aw_,B.auy,B.auO,B.at0,B.arZ,B.asb,B.asd,B.ats,B.arM,B.atx,B.atb,B.atB,B.atD)
+B.arP=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino displayLarge",null,null,null,null)
 B.atT=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino displayMedium",null,null,null,null)
 B.auk=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino displaySmall",null,null,null,null)
 B.asW=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino headlineLarge",null,null,null,null)
-B.arQ=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino headlineMedium",null,null,null,null)
+B.arR=new A.o(!0,B.aa,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino headlineMedium",null,null,null,null)
 B.auJ=new A.o(!0,B.aq,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino headlineSmall",null,null,null,null)
-B.arP=new A.o(!0,B.aq,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino titleLarge",null,null,null,null)
+B.arQ=new A.o(!0,B.aq,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino titleLarge",null,null,null,null)
 B.ava=new A.o(!0,B.aq,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino titleMedium",null,null,null,null)
 B.atH=new A.o(!0,B.o,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino titleSmall",null,null,null,null)
 B.avZ=new A.o(!0,B.aq,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino bodyLarge",null,null,null,null)
-B.arF=new A.o(!0,B.aq,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino bodyMedium",null,null,null,null)
+B.arG=new A.o(!0,B.aq,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino bodyMedium",null,null,null,null)
 B.atO=new A.o(!0,B.aa,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino bodySmall",null,null,null,null)
 B.aty=new A.o(!0,B.aq,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino labelLarge",null,null,null,null)
 B.atJ=new A.o(!0,B.o,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino labelMedium",null,null,null,null)
-B.arB=new A.o(!0,B.o,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino labelSmall",null,null,null,null)
-B.aw2=new A.ex(B.arO,B.atT,B.auk,B.asW,B.arQ,B.auJ,B.arP,B.ava,B.atH,B.avZ,B.arF,B.atO,B.aty,B.atJ,B.arB)
+B.arC=new A.o(!0,B.o,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackCupertino labelSmall",null,null,null,null)
+B.aw2=new A.ex(B.arP,B.atT,B.auk,B.asW,B.arR,B.auJ,B.arQ,B.ava,B.atH,B.avZ,B.arG,B.atO,B.aty,B.atJ,B.arC)
 B.au=s(["Ubuntu","Adwaita Sans","Cantarell","DejaVu Sans","Liberation Sans","Arial"],t.s)
 B.avg=new A.o(!0,B.aa,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki displayLarge",null,null,null,null)
 B.au0=new A.o(!0,B.aa,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki displayMedium",null,null,null,null)
 B.auY=new A.o(!0,B.aa,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki displaySmall",null,null,null,null)
 B.auw=new A.o(!0,B.aa,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki headlineLarge",null,null,null,null)
 B.asT=new A.o(!0,B.aa,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki headlineMedium",null,null,null,null)
-B.arT=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki headlineSmall",null,null,null,null)
-B.as3=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki titleLarge",null,null,null,null)
+B.arU=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki headlineSmall",null,null,null,null)
+B.as4=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki titleLarge",null,null,null,null)
 B.au8=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki titleMedium",null,null,null,null)
 B.av7=new A.o(!0,B.o,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki titleSmall",null,null,null,null)
 B.avh=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki bodyLarge",null,null,null,null)
@@ -116453,14 +116453,14 @@ B.auN=new A.o(!0,B.aa,null,"Roboto",B.au,null,null,null,null,null,null,null,null
 B.at2=new A.o(!0,B.aq,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki labelLarge",null,null,null,null)
 B.ato=new A.o(!0,B.o,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki labelMedium",null,null,null,null)
 B.avF=new A.o(!0,B.o,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackHelsinki labelSmall",null,null,null,null)
-B.aw3=new A.ex(B.avg,B.au0,B.auY,B.auw,B.asT,B.arT,B.as3,B.au8,B.av7,B.avh,B.asH,B.auN,B.at2,B.ato,B.avF)
+B.aw3=new A.ex(B.avg,B.au0,B.auY,B.auw,B.asT,B.arU,B.as4,B.au8,B.av7,B.avh,B.asH,B.auN,B.at2,B.ato,B.avF)
 B.avj=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity displayLarge",null,null,null,null)
-B.as6=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity displayMedium",null,null,null,null)
+B.as7=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity displayMedium",null,null,null,null)
 B.avk=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity displaySmall",null,null,null,null)
 B.avD=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity headlineLarge",null,null,null,null)
-B.asd=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity headlineMedium",null,null,null,null)
+B.ase=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity headlineMedium",null,null,null,null)
 B.ate=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity headlineSmall",null,null,null,null)
-B.asr=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity titleLarge",null,null,null,null)
+B.ass=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity titleLarge",null,null,null,null)
 B.aun=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity titleMedium",null,null,null,null)
 B.auq=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity titleSmall",null,null,null,null)
 B.auE=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity bodyLarge",null,null,null,null)
@@ -116468,40 +116468,40 @@ B.au4=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,nul
 B.au_=new A.o(!0,B.a8,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity bodySmall",null,null,null,null)
 B.asO=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity labelLarge",null,null,null,null)
 B.au2=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity labelMedium",null,null,null,null)
-B.ask=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity labelSmall",null,null,null,null)
-B.aw4=new A.ex(B.avj,B.as6,B.avk,B.avD,B.asd,B.ate,B.asr,B.aun,B.auq,B.auE,B.au4,B.au_,B.asO,B.au2,B.ask)
+B.asl=new A.o(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedwoodCity labelSmall",null,null,null,null)
+B.aw4=new A.ex(B.avj,B.as7,B.avk,B.avD,B.ase,B.ate,B.ass,B.aun,B.auq,B.auE,B.au4,B.au_,B.asO,B.au2,B.asl)
 B.avQ=new A.o(!1,null,null,null,null,null,112,B.mH,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense displayLarge 2014",null,null,null,null)
 B.avK=new A.o(!1,null,null,null,null,null,56,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense displayMedium 2014",null,null,null,null)
 B.aut=new A.o(!1,null,null,null,null,null,45,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense displaySmall 2014",null,null,null,null)
-B.asv=new A.o(!1,null,null,null,null,null,40,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense headlineLarge 2014",null,null,null,null)
+B.asw=new A.o(!1,null,null,null,null,null,40,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense headlineLarge 2014",null,null,null,null)
 B.auL=new A.o(!1,null,null,null,null,null,34,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense headlineMedium 2014",null,null,null,null)
-B.arR=new A.o(!1,null,null,null,null,null,24,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense headlineSmall 2014",null,null,null,null)
+B.arS=new A.o(!1,null,null,null,null,null,24,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense headlineSmall 2014",null,null,null,null)
 B.avc=new A.o(!1,null,null,null,null,null,21,B.aD,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense titleLarge 2014",null,null,null,null)
 B.auc=new A.o(!1,null,null,null,null,null,17,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense titleMedium 2014",null,null,null,null)
 B.au6=new A.o(!1,null,null,null,null,null,15,B.aD,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense titleSmall 2014",null,null,null,null)
-B.arS=new A.o(!1,null,null,null,null,null,15,B.aD,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense bodyLarge 2014",null,null,null,null)
+B.arT=new A.o(!1,null,null,null,null,null,15,B.aD,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense bodyLarge 2014",null,null,null,null)
 B.aur=new A.o(!1,null,null,null,null,null,15,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense bodyMedium 2014",null,null,null,null)
 B.atl=new A.o(!1,null,null,null,null,null,13,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense bodySmall 2014",null,null,null,null)
 B.av8=new A.o(!1,null,null,null,null,null,15,B.aD,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense labelLarge 2014",null,null,null,null)
 B.auR=new A.o(!1,null,null,null,null,null,12,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense labelMedium 2014",null,null,null,null)
 B.avl=new A.o(!1,null,null,null,null,null,11,B.F,null,null,null,B.ao,null,null,null,null,null,null,null,null,null,"dense labelSmall 2014",null,null,null,null)
-B.aw5=new A.ex(B.avQ,B.avK,B.aut,B.asv,B.auL,B.arR,B.avc,B.auc,B.au6,B.arS,B.aur,B.atl,B.av8,B.auR,B.avl)
+B.aw5=new A.ex(B.avQ,B.avK,B.aut,B.asw,B.auL,B.arS,B.avc,B.auc,B.au6,B.arT,B.aur,B.atl,B.av8,B.auR,B.avl)
 B.atE=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond displayLarge",null,null,null,null)
-B.arM=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond displayMedium",null,null,null,null)
+B.arN=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond displayMedium",null,null,null,null)
 B.avr=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond displaySmall",null,null,null,null)
-B.as1=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond headlineLarge",null,null,null,null)
+B.as2=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond headlineLarge",null,null,null,null)
 B.auF=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond headlineMedium",null,null,null,null)
 B.atV=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond headlineSmall",null,null,null,null)
 B.avo=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond titleLarge",null,null,null,null)
-B.ast=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond titleMedium",null,null,null,null)
-B.asi=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond titleSmall",null,null,null,null)
+B.asu=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond titleMedium",null,null,null,null)
+B.asj=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond titleSmall",null,null,null,null)
 B.avI=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond bodyLarge",null,null,null,null)
 B.auW=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond bodyMedium",null,null,null,null)
 B.aup=new A.o(!0,B.a8,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond bodySmall",null,null,null,null)
-B.as2=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond labelLarge",null,null,null,null)
+B.as3=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond labelLarge",null,null,null,null)
 B.at7=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond labelMedium",null,null,null,null)
 B.ary=new A.o(!0,B.k,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteRedmond labelSmall",null,null,null,null)
-B.aw6=new A.ex(B.atE,B.arM,B.avr,B.as1,B.auF,B.atV,B.avo,B.ast,B.asi,B.avI,B.auW,B.aup,B.as2,B.at7,B.ary)
+B.aw6=new A.ex(B.atE,B.arN,B.avr,B.as2,B.auF,B.atV,B.avo,B.asu,B.asj,B.avI,B.auW,B.aup,B.as3,B.at7,B.ary)
 B.ath=new A.o(!1,null,null,null,null,null,112,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall displayLarge 2014",null,null,null,null)
 B.av9=new A.o(!1,null,null,null,null,null,56,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall displayMedium 2014",null,null,null,null)
 B.atA=new A.o(!1,null,null,null,null,null,45,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall displaySmall 2014",null,null,null,null)
@@ -116509,23 +116509,23 @@ B.atz=new A.o(!1,null,null,null,null,null,40,B.F,null,null,null,B.C,null,null,nu
 B.auU=new A.o(!1,null,null,null,null,null,34,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall headlineMedium 2014",null,null,null,null)
 B.auj=new A.o(!1,null,null,null,null,null,24,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall headlineSmall 2014",null,null,null,null)
 B.atd=new A.o(!1,null,null,null,null,null,21,B.al,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall titleLarge 2014",null,null,null,null)
-B.arU=new A.o(!1,null,null,null,null,null,17,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall titleMedium 2014",null,null,null,null)
+B.arV=new A.o(!1,null,null,null,null,null,17,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall titleMedium 2014",null,null,null,null)
 B.avi=new A.o(!1,null,null,null,null,null,15,B.aD,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall titleSmall 2014",null,null,null,null)
-B.as4=new A.o(!1,null,null,null,null,null,15,B.al,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall bodyLarge 2014",null,null,null,null)
+B.as5=new A.o(!1,null,null,null,null,null,15,B.al,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall bodyLarge 2014",null,null,null,null)
 B.at4=new A.o(!1,null,null,null,null,null,15,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall bodyMedium 2014",null,null,null,null)
 B.atG=new A.o(!1,null,null,null,null,null,13,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall bodySmall 2014",null,null,null,null)
-B.asj=new A.o(!1,null,null,null,null,null,15,B.al,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall labelLarge 2014",null,null,null,null)
+B.ask=new A.o(!1,null,null,null,null,null,15,B.al,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall labelLarge 2014",null,null,null,null)
 B.asM=new A.o(!1,null,null,null,null,null,12,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall labelMedium 2014",null,null,null,null)
 B.avp=new A.o(!1,null,null,null,null,null,11,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"tall labelSmall 2014",null,null,null,null)
-B.aw7=new A.ex(B.ath,B.av9,B.atA,B.atz,B.auU,B.auj,B.atd,B.arU,B.avi,B.as4,B.at4,B.atG,B.asj,B.asM,B.avp)
+B.aw7=new A.ex(B.ath,B.av9,B.atA,B.atz,B.auU,B.auj,B.atd,B.arV,B.avi,B.as5,B.at4,B.atG,B.ask,B.asM,B.avp)
 B.asL=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView displayLarge",null,null,null,null)
 B.asS=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView displayMedium",null,null,null,null)
-B.ash=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView displaySmall",null,null,null,null)
-B.arA=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView headlineLarge",null,null,null,null)
+B.asi=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView displaySmall",null,null,null,null)
+B.arB=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView headlineLarge",null,null,null,null)
 B.atp=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView headlineMedium",null,null,null,null)
 B.avH=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView headlineSmall",null,null,null,null)
-B.asf=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView titleLarge",null,null,null,null)
-B.asy=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView titleMedium",null,null,null,null)
+B.asg=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView titleLarge",null,null,null,null)
+B.asz=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView titleMedium",null,null,null,null)
 B.auo=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView titleSmall",null,null,null,null)
 B.atr=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView bodyLarge",null,null,null,null)
 B.avN=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView bodyMedium",null,null,null,null)
@@ -116533,11 +116533,11 @@ B.avM=new A.o(!0,B.a8,null,"Roboto",null,null,null,null,null,null,null,null,null
 B.asR=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView labelLarge",null,null,null,null)
 B.auu=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView labelMedium",null,null,null,null)
 B.avu=new A.o(!0,B.k,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteMountainView labelSmall",null,null,null,null)
-B.aw8=new A.ex(B.asL,B.asS,B.ash,B.arA,B.atp,B.avH,B.asf,B.asy,B.auo,B.atr,B.avN,B.avM,B.asR,B.auu,B.avu)
+B.aw8=new A.ex(B.asL,B.asS,B.asi,B.arB,B.atp,B.avH,B.asg,B.asz,B.auo,B.atr,B.avN,B.avM,B.asR,B.auu,B.avu)
 B.auM=new A.o(!1,null,null,null,null,null,57,B.F,null,-0.25,null,B.ao,1.12,B.S,null,null,null,null,null,null,null,"dense displayLarge 2021",null,null,null,null)
 B.aus=new A.o(!1,null,null,null,null,null,45,B.F,null,0,null,B.ao,1.16,B.S,null,null,null,null,null,null,null,"dense displayMedium 2021",null,null,null,null)
 B.auB=new A.o(!1,null,null,null,null,null,36,B.F,null,0,null,B.ao,1.22,B.S,null,null,null,null,null,null,null,"dense displaySmall 2021",null,null,null,null)
-B.asz=new A.o(!1,null,null,null,null,null,32,B.F,null,0,null,B.ao,1.25,B.S,null,null,null,null,null,null,null,"dense headlineLarge 2021",null,null,null,null)
+B.asA=new A.o(!1,null,null,null,null,null,32,B.F,null,0,null,B.ao,1.25,B.S,null,null,null,null,null,null,null,"dense headlineLarge 2021",null,null,null,null)
 B.atk=new A.o(!1,null,null,null,null,null,28,B.F,null,0,null,B.ao,1.29,B.S,null,null,null,null,null,null,null,"dense headlineMedium 2021",null,null,null,null)
 B.avV=new A.o(!1,null,null,null,null,null,24,B.F,null,0,null,B.ao,1.33,B.S,null,null,null,null,null,null,null,"dense headlineSmall 2021",null,null,null,null)
 B.atU=new A.o(!1,null,null,null,null,null,22,B.F,null,0,null,B.ao,1.27,B.S,null,null,null,null,null,null,null,"dense titleLarge 2021",null,null,null,null)
@@ -116545,11 +116545,11 @@ B.asI=new A.o(!1,null,null,null,null,null,16,B.aD,null,0.15,null,B.ao,1.5,B.S,nu
 B.auX=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.ao,1.43,B.S,null,null,null,null,null,null,null,"dense titleSmall 2021",null,null,null,null)
 B.avf=new A.o(!1,null,null,null,null,null,16,B.F,null,0.5,null,B.ao,1.5,B.S,null,null,null,null,null,null,null,"dense bodyLarge 2021",null,null,null,null)
 B.asG=new A.o(!1,null,null,null,null,null,14,B.F,null,0.25,null,B.ao,1.43,B.S,null,null,null,null,null,null,null,"dense bodyMedium 2021",null,null,null,null)
-B.arW=new A.o(!1,null,null,null,null,null,12,B.F,null,0.4,null,B.ao,1.33,B.S,null,null,null,null,null,null,null,"dense bodySmall 2021",null,null,null,null)
+B.arX=new A.o(!1,null,null,null,null,null,12,B.F,null,0.4,null,B.ao,1.33,B.S,null,null,null,null,null,null,null,"dense bodySmall 2021",null,null,null,null)
 B.atI=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.ao,1.43,B.S,null,null,null,null,null,null,null,"dense labelLarge 2021",null,null,null,null)
 B.av4=new A.o(!1,null,null,null,null,null,12,B.aD,null,0.5,null,B.ao,1.33,B.S,null,null,null,null,null,null,null,"dense labelMedium 2021",null,null,null,null)
 B.avY=new A.o(!1,null,null,null,null,null,11,B.aD,null,0.5,null,B.ao,1.45,B.S,null,null,null,null,null,null,null,"dense labelSmall 2021",null,null,null,null)
-B.aw9=new A.ex(B.auM,B.aus,B.auB,B.asz,B.atk,B.avV,B.atU,B.asI,B.auX,B.avf,B.asG,B.arW,B.atI,B.av4,B.avY)
+B.aw9=new A.ex(B.auM,B.aus,B.auB,B.asA,B.atk,B.avV,B.atU,B.asI,B.auX,B.avf,B.asG,B.arX,B.atI,B.av4,B.avY)
 B.avW=new A.o(!0,B.a8,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino displayLarge",null,null,null,null)
 B.avq=new A.o(!0,B.a8,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino displayMedium",null,null,null,null)
 B.aux=new A.o(!0,B.a8,null,"CupertinoSystemDisplay",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino displaySmall",null,null,null,null)
@@ -116563,15 +116563,15 @@ B.avw=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,nu
 B.at_=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino bodyMedium",null,null,null,null)
 B.atC=new A.o(!0,B.a8,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino bodySmall",null,null,null,null)
 B.ata=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino labelLarge",null,null,null,null)
-B.arK=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino labelMedium",null,null,null,null)
-B.arJ=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino labelSmall",null,null,null,null)
-B.awa=new A.ex(B.avW,B.avq,B.aux,B.atg,B.auZ,B.at8,B.aul,B.auS,B.aui,B.avw,B.at_,B.atC,B.ata,B.arK,B.arJ)
+B.arL=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino labelMedium",null,null,null,null)
+B.arK=new A.o(!0,B.k,null,"CupertinoSystemText",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteCupertino labelSmall",null,null,null,null)
+B.awa=new A.ex(B.avW,B.avq,B.aux,B.atg,B.auZ,B.at8,B.aul,B.auS,B.aui,B.avw,B.at_,B.atC,B.ata,B.arL,B.arK)
 B.aw0=new A.o(!1,null,null,null,null,null,57,B.F,null,-0.25,null,B.C,1.12,B.S,null,null,null,null,null,null,null,"tall displayLarge 2021",null,null,null,null)
 B.asP=new A.o(!1,null,null,null,null,null,45,B.F,null,0,null,B.C,1.16,B.S,null,null,null,null,null,null,null,"tall displayMedium 2021",null,null,null,null)
 B.atc=new A.o(!1,null,null,null,null,null,36,B.F,null,0,null,B.C,1.22,B.S,null,null,null,null,null,null,null,"tall displaySmall 2021",null,null,null,null)
-B.asx=new A.o(!1,null,null,null,null,null,32,B.F,null,0,null,B.C,1.25,B.S,null,null,null,null,null,null,null,"tall headlineLarge 2021",null,null,null,null)
+B.asy=new A.o(!1,null,null,null,null,null,32,B.F,null,0,null,B.C,1.25,B.S,null,null,null,null,null,null,null,"tall headlineLarge 2021",null,null,null,null)
 B.asX=new A.o(!1,null,null,null,null,null,28,B.F,null,0,null,B.C,1.29,B.S,null,null,null,null,null,null,null,"tall headlineMedium 2021",null,null,null,null)
-B.asg=new A.o(!1,null,null,null,null,null,24,B.F,null,0,null,B.C,1.33,B.S,null,null,null,null,null,null,null,"tall headlineSmall 2021",null,null,null,null)
+B.ash=new A.o(!1,null,null,null,null,null,24,B.F,null,0,null,B.C,1.33,B.S,null,null,null,null,null,null,null,"tall headlineSmall 2021",null,null,null,null)
 B.atX=new A.o(!1,null,null,null,null,null,22,B.F,null,0,null,B.C,1.27,B.S,null,null,null,null,null,null,null,"tall titleLarge 2021",null,null,null,null)
 B.atu=new A.o(!1,null,null,null,null,null,16,B.aD,null,0.15,null,B.C,1.5,B.S,null,null,null,null,null,null,null,"tall titleMedium 2021",null,null,null,null)
 B.avL=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"tall titleSmall 2021",null,null,null,null)
@@ -116581,24 +116581,24 @@ B.avB=new A.o(!1,null,null,null,null,null,12,B.F,null,0.4,null,B.C,1.33,B.S,null
 B.avb=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,1.43,B.S,null,null,null,null,null,null,null,"tall labelLarge 2021",null,null,null,null)
 B.avR=new A.o(!1,null,null,null,null,null,12,B.aD,null,0.5,null,B.C,1.33,B.S,null,null,null,null,null,null,null,"tall labelMedium 2021",null,null,null,null)
 B.auG=new A.o(!1,null,null,null,null,null,11,B.aD,null,0.5,null,B.C,1.45,B.S,null,null,null,null,null,null,null,"tall labelSmall 2021",null,null,null,null)
-B.awb=new A.ex(B.aw0,B.asP,B.atc,B.asx,B.asX,B.asg,B.atX,B.atu,B.avL,B.ave,B.avt,B.avB,B.avb,B.avR,B.auG)
+B.awb=new A.ex(B.aw0,B.asP,B.atc,B.asy,B.asX,B.ash,B.atX,B.atu,B.avL,B.ave,B.avt,B.avB,B.avb,B.avR,B.auG)
 B.avA=new A.o(!1,null,null,null,null,null,112,B.mH,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike displayLarge 2014",null,null,null,null)
 B.aue=new A.o(!1,null,null,null,null,null,56,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike displayMedium 2014",null,null,null,null)
 B.avd=new A.o(!1,null,null,null,null,null,45,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike displaySmall 2014",null,null,null,null)
 B.atv=new A.o(!1,null,null,null,null,null,40,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike headlineLarge 2014",null,null,null,null)
 B.auv=new A.o(!1,null,null,null,null,null,34,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike headlineMedium 2014",null,null,null,null)
-B.as8=new A.o(!1,null,null,null,null,null,24,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike headlineSmall 2014",null,null,null,null)
+B.as9=new A.o(!1,null,null,null,null,null,24,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike headlineSmall 2014",null,null,null,null)
 B.atL=new A.o(!1,null,null,null,null,null,20,B.aD,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike titleLarge 2014",null,null,null,null)
 B.asZ=new A.o(!1,null,null,null,null,null,16,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike titleMedium 2014",null,null,null,null)
-B.as_=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike titleSmall 2014",null,null,null,null)
+B.as0=new A.o(!1,null,null,null,null,null,14,B.aD,null,0.1,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike titleSmall 2014",null,null,null,null)
 B.asD=new A.o(!1,null,null,null,null,null,14,B.aD,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike bodyLarge 2014",null,null,null,null)
 B.avn=new A.o(!1,null,null,null,null,null,14,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike bodyMedium 2014",null,null,null,null)
-B.arE=new A.o(!1,null,null,null,null,null,12,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike bodySmall 2014",null,null,null,null)
+B.arF=new A.o(!1,null,null,null,null,null,12,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike bodySmall 2014",null,null,null,null)
 B.avx=new A.o(!1,null,null,null,null,null,14,B.aD,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike labelLarge 2014",null,null,null,null)
-B.asw=new A.o(!1,null,null,null,null,null,12,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike labelMedium 2014",null,null,null,null)
+B.asx=new A.o(!1,null,null,null,null,null,12,B.F,null,null,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike labelMedium 2014",null,null,null,null)
 B.au3=new A.o(!1,null,null,null,null,null,10,B.F,null,1.5,null,B.C,null,null,null,null,null,null,null,null,null,"englishLike labelSmall 2014",null,null,null,null)
-B.awc=new A.ex(B.avA,B.aue,B.avd,B.atv,B.auv,B.as8,B.atL,B.asZ,B.as_,B.asD,B.avn,B.arE,B.avx,B.asw,B.au3)
-B.aso=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond displayLarge",null,null,null,null)
+B.awc=new A.ex(B.avA,B.aue,B.avd,B.atv,B.auv,B.as9,B.atL,B.asZ,B.as0,B.asD,B.avn,B.arF,B.avx,B.asx,B.au3)
+B.asp=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond displayLarge",null,null,null,null)
 B.atn=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond displayMedium",null,null,null,null)
 B.avT=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond displaySmall",null,null,null,null)
 B.at3=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond headlineLarge",null,null,null,null)
@@ -116609,18 +116609,18 @@ B.auC=new A.o(!0,B.aq,null,"Segoe UI",null,null,null,null,null,null,null,null,nu
 B.avv=new A.o(!0,B.o,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond titleSmall",null,null,null,null)
 B.at6=new A.o(!0,B.aq,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond bodyLarge",null,null,null,null)
 B.asK=new A.o(!0,B.aq,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond bodyMedium",null,null,null,null)
-B.arD=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond bodySmall",null,null,null,null)
-B.ass=new A.o(!0,B.aq,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond labelLarge",null,null,null,null)
+B.arE=new A.o(!0,B.aa,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond bodySmall",null,null,null,null)
+B.ast=new A.o(!0,B.aq,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond labelLarge",null,null,null,null)
 B.avU=new A.o(!0,B.o,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond labelMedium",null,null,null,null)
 B.avO=new A.o(!0,B.o,null,"Segoe UI",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedmond labelSmall",null,null,null,null)
-B.awd=new A.ex(B.aso,B.atn,B.avT,B.at3,B.att,B.av_,B.atR,B.auC,B.avv,B.at6,B.asK,B.arD,B.ass,B.avU,B.avO)
-B.asl=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki displayLarge",null,null,null,null)
+B.awd=new A.ex(B.asp,B.atn,B.avT,B.at3,B.att,B.av_,B.atR,B.auC,B.avv,B.at6,B.asK,B.arE,B.ast,B.avU,B.avO)
+B.asm=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki displayLarge",null,null,null,null)
 B.auP=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki displayMedium",null,null,null,null)
 B.at5=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki displaySmall",null,null,null,null)
 B.avJ=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki headlineLarge",null,null,null,null)
 B.atw=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki headlineMedium",null,null,null,null)
-B.as0=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki headlineSmall",null,null,null,null)
-B.arC=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki titleLarge",null,null,null,null)
+B.as1=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki headlineSmall",null,null,null,null)
+B.arD=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki titleLarge",null,null,null,null)
 B.avs=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki titleMedium",null,null,null,null)
 B.asU=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki titleSmall",null,null,null,null)
 B.avE=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki bodyLarge",null,null,null,null)
@@ -116628,40 +116628,40 @@ B.aua=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,
 B.avS=new A.o(!0,B.a8,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki bodySmall",null,null,null,null)
 B.au7=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki labelLarge",null,null,null,null)
 B.avm=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki labelMedium",null,null,null,null)
-B.as9=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki labelSmall",null,null,null,null)
-B.awe=new A.ex(B.asl,B.auP,B.at5,B.avJ,B.atw,B.as0,B.arC,B.avs,B.asU,B.avE,B.aua,B.avS,B.au7,B.avm,B.as9)
+B.asa=new A.o(!0,B.k,null,"Roboto",B.au,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"whiteHelsinki labelSmall",null,null,null,null)
+B.awe=new A.ex(B.asm,B.auP,B.at5,B.avJ,B.atw,B.as1,B.arD,B.avs,B.asU,B.avE,B.aua,B.avS,B.au7,B.avm,B.asa)
 B.auI=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView displayLarge",null,null,null,null)
-B.arH=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView displayMedium",null,null,null,null)
+B.arI=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView displayMedium",null,null,null,null)
 B.au5=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView displaySmall",null,null,null,null)
 B.atY=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView headlineLarge",null,null,null,null)
 B.asN=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView headlineMedium",null,null,null,null)
 B.auD=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView headlineSmall",null,null,null,null)
-B.arI=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView titleLarge",null,null,null,null)
+B.arJ=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView titleLarge",null,null,null,null)
 B.auT=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView titleMedium",null,null,null,null)
 B.ati=new A.o(!0,B.o,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView titleSmall",null,null,null,null)
-B.arX=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView bodyLarge",null,null,null,null)
+B.arY=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView bodyLarge",null,null,null,null)
 B.asE=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView bodyMedium",null,null,null,null)
 B.avX=new A.o(!0,B.aa,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView bodySmall",null,null,null,null)
 B.aub=new A.o(!0,B.aq,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView labelLarge",null,null,null,null)
 B.atq=new A.o(!0,B.o,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView labelMedium",null,null,null,null)
-B.asq=new A.o(!0,B.o,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView labelSmall",null,null,null,null)
-B.awf=new A.ex(B.auI,B.arH,B.au5,B.atY,B.asN,B.auD,B.arI,B.auT,B.ati,B.arX,B.asE,B.avX,B.aub,B.atq,B.asq)
+B.asr=new A.o(!0,B.o,null,"Roboto",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackMountainView labelSmall",null,null,null,null)
+B.awf=new A.ex(B.auI,B.arI,B.au5,B.atY,B.asN,B.auD,B.arJ,B.auT,B.ati,B.arY,B.asE,B.avX,B.aub,B.atq,B.asr)
 B.atM=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity displayLarge",null,null,null,null)
-B.asA=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity displayMedium",null,null,null,null)
+B.asB=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity displayMedium",null,null,null,null)
 B.atN=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity displaySmall",null,null,null,null)
 B.aum=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity headlineLarge",null,null,null,null)
-B.ase=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity headlineMedium",null,null,null,null)
-B.asn=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity headlineSmall",null,null,null,null)
+B.asf=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity headlineMedium",null,null,null,null)
+B.aso=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity headlineSmall",null,null,null,null)
 B.asY=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity titleLarge",null,null,null,null)
 B.auf=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity titleMedium",null,null,null,null)
 B.at9=new A.o(!0,B.o,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity titleSmall",null,null,null,null)
 B.auK=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity bodyLarge",null,null,null,null)
-B.arG=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity bodyMedium",null,null,null,null)
-B.arZ=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity bodySmall",null,null,null,null)
+B.arH=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity bodyMedium",null,null,null,null)
+B.as_=new A.o(!0,B.aa,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity bodySmall",null,null,null,null)
 B.auH=new A.o(!0,B.aq,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity labelLarge",null,null,null,null)
 B.av5=new A.o(!0,B.o,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity labelMedium",null,null,null,null)
-B.arN=new A.o(!0,B.o,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity labelSmall",null,null,null,null)
-B.awg=new A.ex(B.atM,B.asA,B.atN,B.aum,B.ase,B.asn,B.asY,B.auf,B.at9,B.auK,B.arG,B.arZ,B.auH,B.av5,B.arN)
+B.arO=new A.o(!0,B.o,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.l,null,null,null,"blackRedwoodCity labelSmall",null,null,null,null)
+B.awg=new A.ex(B.atM,B.asB,B.atN,B.aum,B.asf,B.aso,B.asY,B.auf,B.at9,B.auK,B.arH,B.as_,B.auH,B.av5,B.arO)
 B.on=new A.o(!0,B.v,null,null,null,null,16,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.awi=new A.aJ("Importa Dati Atleta",null,B.on,null,null,null,null,null,null,null)
 B.awj=new A.aJ("ANNULLA",null,B.kt,null,null,null,null,null,null,null)
@@ -116671,56 +116671,56 @@ B.awm=new A.aJ("Nuovo Atleta",null,null,null,null,null,null,null,null,null)
 B.EF=new A.o(!0,B.v,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.awo=new A.aJ("Assegna progressi",null,B.EF,null,null,null,null,null,null,null)
 B.awp=new A.aJ("Riprendi l'ultima",null,null,null,null,null,null,null,null,null)
-B.asb=new A.o(!0,B.cW,null,null,null,null,14,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.awr=new A.aJ("/100",null,B.asb,null,null,null,null,null,null,null)
+B.asc=new A.o(!0,B.cW,null,null,null,null,14,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.awr=new A.aJ("/100",null,B.asc,null,null,null,null,null,null,null)
 B.au9=new A.o(!0,B.bE,null,null,null,null,13,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.aws=new A.aJ("Elimina",null,B.au9,null,null,null,null,null,null,null)
 B.awu=new A.aJ("INVIA SCHEDA ALL'ATLETA",null,null,null,null,null,null,null,null,null)
 B.awv=new A.aJ("SBLOCCA ACCESSO",null,null,null,null,null,null,null,null,null)
 B.aww=new A.aJ("Incolla JSON atleta",null,B.EF,null,null,null,null,null,null,null)
-B.awy=new A.aJ("\xd7N = giorni in cui compare \xb7 verde 10-20 serie, fascia tipica a settimana",null,B.de,null,null,null,null,null,null,null)
-B.awz=new A.aJ("Scegli un template",null,B.Ev,null,null,null,null,null,null,null)
-B.awA=new A.aJ("ELIMINA",null,B.i6,null,null,null,null,null,null,null)
+B.awy=new A.aJ("Scegli un template",null,B.Ev,null,null,null,null,null,null,null)
+B.awz=new A.aJ("ELIMINA",null,B.i6,null,null,null,null,null,null,null)
 B.ku=new A.aJ("OK",null,null,null,null,null,null,null,null,null)
-B.awB=new A.aJ("Salva e nuovo",null,null,null,null,null,null,1,null,null)
-B.awC=new A.aJ("SALVA",null,B.dd,null,null,null,null,null,null,null)
-B.awD=new A.aJ("SERIE PER GRUPPO (TUTTA LA SCHEDA)",null,B.dG,null,null,null,null,null,null,null)
+B.awA=new A.aJ("Salva e nuovo",null,null,null,null,null,null,1,null,null)
+B.awB=new A.aJ("SALVA",null,B.dd,null,null,null,null,null,null,null)
+B.awC=new A.aJ("SERIE PER GRUPPO (TUTTA LA SCHEDA)",null,B.dG,null,null,null,null,null,null,null)
 B.Ew=new A.o(!0,B.cD,null,null,null,null,10,B.d1,null,0.5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.awE=new A.aJ("ATTREZZO",null,B.Ew,null,null,null,null,null,null,null)
-B.awF=new A.aJ("Dal miglioramento pi\xf9 grande \xb7 1RM stimato rispetto alla prima sessione",null,B.dF,null,null,null,null,null,null,null)
-B.awG=new A.aJ("AGGIORNA STORICO / IMPORTA LOG",null,null,null,null,null,null,null,null,null)
-B.awH=new A.aJ("Pi\xf9 esercizi",null,null,null,null,null,null,null,null,null)
-B.awI=new A.aJ("Elimina sessione?",null,B.i6,null,null,null,null,null,null,null)
-B.awJ=new A.aJ("Esercizio fuori catalogo: tocca l'immagine per sceglierne l'animazione",null,B.de,null,null,null,null,null,null,null)
-B.awK=new A.aJ("ANNULLA",null,B.ol,null,null,null,null,null,null,null)
-B.awL=new A.aJ("Incolla codice",null,B.dd,null,null,null,null,null,null,null)
-B.awM=new A.aJ("RIPRISTINA",null,null,null,null,null,null,null,null,null)
-B.awN=new A.aJ("Archivio",null,null,null,null,null,null,null,null,null)
-B.awP=new A.aJ("NUOVA SESSIONE",null,null,null,null,null,null,null,null,null)
+B.awD=new A.aJ("ATTREZZO",null,B.Ew,null,null,null,null,null,null,null)
+B.awE=new A.aJ("Dal miglioramento pi\xf9 grande \xb7 1RM stimato rispetto alla prima sessione",null,B.dF,null,null,null,null,null,null,null)
+B.awF=new A.aJ("AGGIORNA STORICO / IMPORTA LOG",null,null,null,null,null,null,null,null,null)
+B.awG=new A.aJ("Pi\xf9 esercizi",null,null,null,null,null,null,null,null,null)
+B.awH=new A.aJ("Elimina sessione?",null,B.i6,null,null,null,null,null,null,null)
+B.awI=new A.aJ("Esercizio fuori catalogo: tocca l'immagine per sceglierne l'animazione",null,B.de,null,null,null,null,null,null,null)
+B.awJ=new A.aJ("ANNULLA",null,B.ol,null,null,null,null,null,null,null)
+B.awK=new A.aJ("Incolla codice",null,B.dd,null,null,null,null,null,null,null)
+B.awL=new A.aJ("RIPRISTINA",null,null,null,null,null,null,null,null,null)
+B.awM=new A.aJ("Archivio",null,null,null,null,null,null,null,null,null)
+B.awO=new A.aJ("NUOVA SESSIONE",null,null,null,null,null,null,null,null,null)
 B.EL=new A.aJ("IMPORTA",null,null,null,null,null,null,null,null,null)
-B.awR=new A.aJ("ESERCIZI",null,B.ks,null,null,null,null,null,null,null)
-B.awS=new A.aJ("Crea token su GitHub",null,null,null,null,null,null,null,null,null)
-B.awU=new A.aJ("CARICA",null,null,null,null,null,null,null,null,null)
-B.awW=new A.aJ("Avvicinamento ai carichi",null,B.om,null,null,null,null,null,null,null)
-B.awY=new A.aJ("SOSTITUISCI",null,null,null,null,null,null,null,null,null)
-B.ax_=new A.aJ("Alternativa: incolla il JSON copiato dall'app dell'atleta.",null,B.i5,null,null,null,null,null,null,null)
-B.ax0=new A.aJ("Parti del corpo",null,B.on,null,null,null,null,null,null,null)
+B.awQ=new A.aJ("ESERCIZI",null,B.ks,null,null,null,null,null,null,null)
+B.awR=new A.aJ("Crea token su GitHub",null,null,null,null,null,null,null,null,null)
+B.awT=new A.aJ("CARICA",null,null,null,null,null,null,null,null,null)
+B.awV=new A.aJ("Avvicinamento ai carichi",null,B.om,null,null,null,null,null,null,null)
+B.awX=new A.aJ("SOSTITUISCI",null,null,null,null,null,null,null,null,null)
+B.awZ=new A.aJ("Alternativa: incolla il JSON copiato dall'app dell'atleta.",null,B.i5,null,null,null,null,null,null,null)
+B.ax_=new A.aJ("Parti del corpo",null,B.on,null,null,null,null,null,null,null)
 B.EM=new A.aJ("OK",null,B.EB,null,null,null,null,null,null,null)
 B.av3=new A.o(!0,B.hB,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.ax1=new A.aJ("ANNULLA",null,B.av3,null,null,null,null,null,null,null)
+B.ax0=new A.aJ("ANNULLA",null,B.av3,null,null,null,null,null,null,null)
+B.ax1=new A.aJ("\xd72 = in 2 giorni \xb7 verde = 10-20 serie",null,B.de,null,null,null,null,null,null,null)
 B.ax4=new A.aJ("Serie leggere fino al top set, proposte prima dell'esercizio",null,null,null,null,null,null,null,null,null)
 B.ax5=new A.aJ("ELIMINA",null,null,null,null,null,null,null,null,null)
-B.asC=new A.o(!0,null,null,null,null,null,null,B.al,null,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.ax7=new A.aJ("COACH DASHBOARD",null,B.asC,null,null,null,null,null,null,null)
 B.EC=new A.o(!0,B.ne,null,null,null,null,13,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.ax9=new A.aJ("Duplica",null,B.EC,null,null,null,null,null,null,null)
-B.axa=new A.aJ("Immagine allenamento",null,B.on,null,null,null,null,null,null,null)
+B.ax8=new A.aJ("Duplica",null,B.EC,null,null,null,null,null,null,null)
+B.ax9=new A.aJ("Immagine allenamento",null,B.on,null,null,null,null,null,null,null)
 B.cw=new A.aJ("ANNULLA",null,null,null,null,null,null,null,null,null)
-B.axb=new A.aJ("GRUPPO MUSCOLARE",null,B.Ew,null,null,null,null,null,null,null)
-B.axc=new A.aJ("Rinomina sessione",null,B.i6,null,null,null,null,null,null,null)
-B.axd=new A.aJ("Apri file .gymlog",null,B.dd,null,null,null,null,null,null,null)
-B.axe=new A.aJ("Nome Workout",null,null,null,null,null,null,null,null,null)
-B.axf=new A.aJ("COACH DASHBOARD",null,null,null,null,null,null,null,null,null)
+B.axa=new A.aJ("GRUPPO MUSCOLARE",null,B.Ew,null,null,null,null,null,null,null)
+B.axb=new A.aJ("Rinomina sessione",null,B.i6,null,null,null,null,null,null,null)
+B.axc=new A.aJ("Apri file .gymlog",null,B.dd,null,null,null,null,null,null,null)
+B.axd=new A.aJ("Nome Workout",null,null,null,null,null,null,null,null,null)
+B.axe=new A.aJ("COACH DASHBOARD",null,null,null,null,null,null,null,null,null)
+B.arA=new A.o(!0,null,null,null,null,null,null,B.al,null,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.axf=new A.aJ("COACH DASHBOARD",null,B.arA,null,null,null,null,null,null,null)
 B.axg=new A.aJ("Nome atleta",null,null,null,null,null,null,null,null,null)
 B.axj=new A.aJ("Rinomina",null,B.EC,null,null,null,null,null,null,null)
 B.axk=new A.aJ("Repo GitHub privato",null,B.cO,null,null,null,null,null,null,null)
