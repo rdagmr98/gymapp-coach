@@ -129,7 +129,7 @@ class _AuthGuardPTState extends State<AuthGuardPT> {
               const SizedBox(height: 30),
               const Text(
                 "COACH DASHBOARD",
-                style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.bold),
+                style: TextStyle(letterSpacing: 1, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
               Text(
@@ -1837,7 +1837,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
             const Text('SERIE PER GRUPPO (TUTTA LA SCHEDA)',
                 style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
             const SizedBox(height: 2),
-            const Text('×N = giorni in cui compare · verde 10-20 serie, fascia tipica a settimana',
+            const Text('×2 = in 2 giorni · verde = 10-20 serie',
                 style: TextStyle(color: Colors.white60, fontSize: 11)),
             const SizedBox(height: 8),
             Wrap(
@@ -2604,7 +2604,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Template "${template['name']}" caricato! Modifica gli esercizi secondo le esigenze dell\'atleta.',
+                    'Template "${template['name']}" caricato',
                   ),
                   backgroundColor: Colors.amber.shade800,
                   duration: const Duration(seconds: 3),
@@ -2840,7 +2840,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.auto_awesome_rounded,
+                              Icons.autorenew_rounded,
                               color: sel
                                   ? const Color(0xFF00F2FF)
                                   : Colors.white38,
