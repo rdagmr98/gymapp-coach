@@ -1879,7 +1879,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
       ..showSnackBar(SnackBar(
         content: Text('${ex.name} rimosso'),
         action: SnackBarAction(
-          label: 'ANNULLA',
+          label: 'Annulla',
           onPressed: () {
             if (!mounted) return;
             setState(() {
@@ -2245,7 +2245,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(c),
-                                  child: const Text('ANNULLA'),
+                                  child: const Text('Annulla'),
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
@@ -2309,7 +2309,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(c),
-                                  child: const Text('ANNULLA'),
+                                  child: const Text('Annulla'),
                                 ),
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(
@@ -2325,7 +2325,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
                                     Navigator.pop(c);
                                   },
                                   child: const Text(
-                                    'ELIMINA',
+                                    'Elimina',
                                     style: TextStyle(color: Colors.white),
                                   ),
                                 ),
@@ -2588,7 +2588,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
           TextButton(
             onPressed: () => Navigator.pop(c),
             child: const Text(
-              'ANNULLA',
+              'Annulla',
               style: TextStyle(color: Colors.white60),
             ),
           ),
@@ -2615,7 +2615,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
               backgroundColor: Colors.amber,
               foregroundColor: Colors.black,
             ),
-            child: const Text('CARICA'),
+            child: const Text('Carica'),
           ),
         ],
       ),
@@ -2769,7 +2769,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c),
-              child: const Text('ANNULLA'),
+              child: const Text('Annulla'),
             ),
             ElevatedButton(
               onPressed: () {
@@ -2919,7 +2919,7 @@ class _ClientDetailViewState extends State<ClientDetailView>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(c),
-                child: const Text('ANNULLA'),
+                child: const Text('Annulla'),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -5550,7 +5550,7 @@ class _ExerciseEditorState extends State<_ExerciseEditor> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           onPressed: _save,
-                          child: const Text('SALVA', style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text('Salva', style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],

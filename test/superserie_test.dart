@@ -49,7 +49,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('In superserie con E0'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SALVA'));
+    await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(gruppi(ex), [1, 1]);
 
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('In superserie con E1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SALVA'));
+    await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(gruppi(ex), [1, 1, 1]);
 
@@ -75,7 +75,7 @@ void main() {
     expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'In superserie con E0')).value, isTrue);
     await tester.tap(find.text('In superserie con E0'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SALVA'));
+    await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(gruppi(ex), [0, 1, 1]);
   });

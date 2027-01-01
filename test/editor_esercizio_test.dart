@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('RIR 2'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SALVA'));
+    await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     final e = client.routine.first.exercises.first;
     expect([e.targetSets, e.repsList, e.notePT], [5, [8, 8, 8, 8, 8], 'RIR 2']);
@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.text('Salva e nuovo'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Dip');
-    await tester.tap(find.text('SALVA'));
+    await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(client.routine.first.exercises.map((e) => '${e.name} ${e.repsList}'),
         ['Panca piana [8, 8, 8, 8, 8]', 'Croci ai cavi [12, 12, 12]', 'Dip [12, 12, 12]']);

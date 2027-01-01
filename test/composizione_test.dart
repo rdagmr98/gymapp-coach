@@ -27,7 +27,7 @@ void main() {
     await tester.tap(find.byTooltip('Rimuovi').first);
     await tester.pumpAndSettle();
     expect(client.routine.first.exercises.map((e) => e.name), ['Croci ai cavi']);
-    await tester.tap(find.text('ANNULLA'));
+    await tester.tap(find.text('Annulla'));
     await tester.pumpAndSettle();
     expect(client.routine.first.exercises.map((e) => e.name), ['Panca piana', 'Croci ai cavi']);
 
